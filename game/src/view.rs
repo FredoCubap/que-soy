@@ -10,7 +10,7 @@ use ratatui::{
 
 use crate::{
     app::{App, Scene},
-    glitch, night,
+    glitch, night, raw,
     script::THOUGHTS,
     shell,
 };
@@ -164,6 +164,16 @@ fn room(buf: &mut Buffer, area: Rect, app: &App) {
         buf[at] = cell;
     }
     night::looming_eye(buf, area, app);
+    let picture = Rect {
+        height: ground,
+        ..area
+    };
+    raw::draw(buf, picture, app);
+    raw::shake(buf, picture, app);
+    if app.performing() {
+        put_str(buf, 0, ground + 1, &options(app), BRIGHT);
+        return;
+    }
 
     put_str(buf, 0, ground, &format!(" {:<60}", message(app)), BRIGHT);
     // La historia también se ensucia, pero vuelve a estar limpia la mitad del tiempo.
@@ -204,6 +214,9 @@ fn options(app: &App) -> String {
         return format!(" {what}   ·   «abrir» abre la puerta ");
     }
     let mut text = " [A] Abrir la puerta ".to_string();
+    if app.performing() {
+        return text;
+    }
     if let Some(exchange) = app.exchange() {
         text += &format!("  [S] {} ", exchange.hide);
         if app.can_speak() {

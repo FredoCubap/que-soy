@@ -62,25 +62,34 @@ pub static REPLIES: LazyLock<Vec<(String, &'static str)>> = LazyLock::new(|| {
 
 type Voice = (Tone, &'static str);
 
-/// Lo que contesta la mente con el ojo fuera, por comando ya normalizado. La clave vacía
-/// guarda las frases que sirven para cualquier cosa.
-static MIND: LazyLock<HashMap<String, Vec<Voice>>> = LazyLock::new(|| {
-    let mut mind: HashMap<String, Vec<Voice>> = HashMap::new();
+type Voices = HashMap<String, Vec<Voice>>;
+
+/// Lo que contesta la mente, por comando ya normalizado. La clave vacía guarda las frases que
+/// sirven para cualquier cosa.
+static MIND: LazyLock<Voices> = LazyLock::new(|| voices(|tone| tone != Tone::Calm));
+/// Lo mismo, en la calma que deja `raw`.
+static CALM: LazyLock<Voices> = LazyLock::new(|| voices(|tone| tone == Tone::Calm));
+
+fn voices(wanted: impl Fn(Tone) -> bool) -> Voices {
+    let mut voices = Voices::new();
     for line in rows(include_str!("../../assets/text/mind.txt")) {
         let mut parts = line.splitn(3, '|').map(str::trim);
         let (Some(typed), Some(mood), Some(text)) = (parts.next(), parts.next(), parts.next())
         else {
             continue;
         };
-        let Some(tone) = tone(mood) else { continue };
+        let Some(tone) = tone(mood).filter(|&tone| wanted(tone)) else {
+            continue;
+        };
         for command in typed.split(',') {
-            mind.entry(normalize(command))
+            voices
+                .entry(normalize(command))
                 .or_default()
                 .push((tone, text));
         }
     }
-    mind
-});
+    voices
+}
 
 fn tone(mood: &str) -> Option<Tone> {
     match mood {
@@ -88,31 +97,36 @@ fn tone(mood: &str) -> Option<Tone> {
         "tristeza" => Some(Tone::Sadness),
         "vacio" => Some(Tone::Emptiness),
         "caos" => Some(Tone::Chaos),
+        "calma" => Some(Tone::Calm),
         _ => None,
     }
 }
 
 /// Respuesta a lo que sea: el comando exacto; si no, su comienzo, la palabra conocida más larga
 /// que aparezca, la primera palabra y, si nada encaja, una frase suelta.
-pub fn mind(typed: &str, turn: usize) -> Voice {
+pub fn mind(typed: &str, turn: usize, calm: bool) -> Voice {
+    let known = if calm { &*CALM } else { &*MIND };
     let words: Vec<_> = typed.split_whitespace().collect();
-    let beginning = |n: usize| MIND.get(&words[..n].join(" "));
+    let beginning = |n: usize| known.get(&words[..n].join(" "));
     let inside = || {
         let mut long: Vec<_> = words.iter().filter(|w| w.chars().count() >= 5).collect();
         long.sort_by_key(|w| std::cmp::Reverse(w.chars().count()));
-        long.into_iter().find_map(|&w| MIND.get(w))
+        long.into_iter().find_map(|&w| known.get(w))
     };
     (2..=words.len())
         .rev()
         .find_map(beginning)
         .or_else(inside)
-        .or_else(|| words.first().and_then(|&w| MIND.get(w)))
-        .map_or_else(|| stray_thought(turn), |voices| voices[turn % voices.len()])
+        .or_else(|| words.first().and_then(|&w| known.get(w)))
+        .map_or_else(
+            || stray_thought(turn, calm),
+            |voices| voices[turn % voices.len()],
+        )
 }
 
 /// Una frase suelta. Recorre todas antes de repetir alguna.
-pub fn stray_thought(turn: usize) -> Voice {
-    let voices = &MIND[""];
+pub fn stray_thought(turn: usize, calm: bool) -> Voice {
+    let voices = if calm { &CALM[""] } else { &MIND[""] };
     let gcd = |mut a: usize, mut b: usize| {
         while b != 0 {
             (a, b) = (b, a % b);
@@ -235,13 +249,17 @@ mod tests {
 
     #[test]
     fn the_mind_answers_anything_without_repeating_itself() {
-        assert!(MIND["ls"].contains(&mind("ls la home", 0)));
-        assert!(MIND["git status"].contains(&mind("git status", 0)));
-        assert!(MIND["git"].contains(&mind("git frobnicate", 0)));
-        assert!(MIND["rabia"].contains(&mind("hoy tengo mucha rabia", 0)));
-        assert!(MIND[""].contains(&mind("algo que nadie previó", 5)));
+        assert!(MIND["ls"].contains(&mind("ls la home", 0, false)));
+        assert!(MIND["git status"].contains(&mind("git status", 0, false)));
+        assert!(MIND["git"].contains(&mind("git frobnicate", 0, false)));
+        assert!(MIND["rabia"].contains(&mind("hoy tengo mucha rabia", 0, false)));
+        assert!(MIND[""].contains(&mind("algo que nadie previó", 5, false)));
+        assert_eq!(mind("rabia", 0, true).0, Tone::Calm);
+        assert_eq!(mind("lo que sea", 3, true).0, Tone::Calm);
         let total = MIND[""].len();
-        let mut seen: Vec<_> = (0..total).map(|turn| stray_thought(turn).1).collect();
+        let mut seen: Vec<_> = (0..total)
+            .map(|turn| stray_thought(turn, false).1)
+            .collect();
         seen.sort();
         seen.dedup();
         assert_eq!(seen.len(), total);

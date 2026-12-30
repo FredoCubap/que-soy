@@ -30,6 +30,7 @@ pub enum Tone {
     Sadness,
     Emptiness,
     Chaos,
+    Calm,
 }
 
 #[derive(Default)]
@@ -55,14 +56,16 @@ impl Shell {
     }
 
     /// Con el ojo fuera contesta la mente, a lo que sea. A veces añade algo que no viene al caso.
-    pub fn wander(&mut self, typed: &str, now: Duration) {
+    pub fn wander(&mut self, typed: &str, now: Duration, calm: bool) {
         if self.turn == 0 {
             self.turn = 1 + now.as_millis() as usize % 997;
         }
-        let (tone, text) = mind(typed, self.turn);
+        let (tone, text) = mind(typed, self.turn, calm);
         self.say(tone, text);
         self.turn += 1;
-        self.intrusion = self.turn.is_multiple_of(3).then_some(INTRUSION_SECS);
+        // En la calma no se cuela nada.
+        let intrudes = !calm && self.turn.is_multiple_of(3);
+        self.intrusion = intrudes.then_some(INTRUSION_SECS);
     }
 
     pub fn tick(&mut self, elapsed: f32) {
@@ -70,7 +73,7 @@ impl Shell {
         if let Some(left) = self.intrusion {
             self.intrusion = Some(left - elapsed).filter(|left| *left > 0.0);
             if self.intrusion.is_none() {
-                let (tone, text) = stray_thought(self.turn);
+                let (tone, text) = stray_thought(self.turn, false);
                 self.say(tone, text);
                 self.turn += 1;
             }
@@ -177,7 +180,8 @@ pub fn draw(buf: &mut Buffer, area: Rect, app: &App) {
         |buf: &mut Buffer, y: u16, text: &str, color| put_str(buf, left, y, &clip(text), color);
 
     let title = match app.kept.len() {
-        0 => "sin hilos: no te has callado nada".to_string(),
+        0 if app.answered == 0 => "sin hilos: no te has callado nada".to_string(),
+        0 => "sin hilos".to_string(),
         1 => "1 hilo · escríbelo para soltarlo".to_string(),
         n => format!("{n} hilos · escríbelos para soltarlos"),
     };
@@ -253,6 +257,7 @@ pub fn draw(buf: &mut Buffer, area: Rect, app: &App) {
             Tone::Sadness => Color::Rgb(115, 155, 220),
             Tone::Emptiness => Color::Rgb(115, 115, 115),
             Tone::Chaos => Color::Rgb(185, 200, 110),
+            Tone::Calm => Color::Rgb(150, 215, 180),
         };
         write(buf, y, line, color);
     }

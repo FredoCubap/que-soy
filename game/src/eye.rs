@@ -126,7 +126,10 @@ pub fn draw_looming(buf: &mut Buffer, scene: &Art, area: Rect, app: &App) {
     blood(buf, &shape, app, area);
 }
 
-fn paint(buf: &mut Buffer, shape: Shape, app: &App, in_front: bool) {
+fn paint(buf: &mut Buffer, mut shape: Shape, app: &App, in_front: bool) {
+    // Con `raw`, late con el bombo.
+    shape.half_height *= 1.0 + 0.1 * app.kick();
+    shape.iris *= 1.0 + 0.14 * app.kick();
     let open = app.eye_open();
     let gaze = shape.gaze(app, buf.area);
     let clip = shape.clip.intersection(buf.area);

@@ -5,8 +5,10 @@ mod console;
 mod eye;
 mod glitch;
 mod night;
+mod raw;
 mod script;
 mod shell;
+mod sound;
 mod view;
 
 use std::{
@@ -26,6 +28,7 @@ use ratatui::{
         execute,
     },
 };
+use sound::Sound;
 
 fn main() -> io::Result<()> {
     // Si algo falla, la terminal no debe quedarse enviando los movimientos del mouse.
@@ -46,9 +49,11 @@ fn main() -> io::Result<()> {
 fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
     let start = Instant::now();
     let mut app = App::new();
+    let mut sound = Sound::prepare();
     while !app.quit {
         let frame_start = Instant::now();
         app.tick(start.elapsed());
+        sound.follow(app.raw().is_some());
         let area = terminal.draw(|frame| view::draw(frame, &app))?.area;
         // El mouse manda muchos eventos: se atienden todos y se dibuja una vez por cuadro.
         while !app.quit && event::poll(FRAME.saturating_sub(frame_start.elapsed()))? {

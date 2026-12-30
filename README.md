@@ -23,6 +23,9 @@ Necesita una terminal de 80x24 o más.
 
 El ojo sigue al mouse. Para seleccionar texto en la terminal mientras se juega, mantén `Shift`.
 
+Con el ojo fuera, `raw` en la terminal lateral pone un kick a 180. **Suena**: baja el volumen antes.
+El tema se sintetiza en el propio juego y se oye con `pw-play`, `paplay` o `aplay`.
+
 ## Textos
 
 Se editan en `assets/text`, y cada archivo explica su formato arriba:

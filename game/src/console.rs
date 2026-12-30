@@ -6,6 +6,7 @@ use ratatui::{buffer::Buffer, layout::Rect, style::Color};
 use crate::{
     app::App,
     glitch,
+    raw::{ERASE, Moment},
     script::{CONSOLE, ConsoleLine},
     view::{BRIGHT, GRAY, SCREEN, dim, put, put_str},
 };
@@ -97,8 +98,16 @@ pub fn draw(buf: &mut Buffer, panel: Rect, app: &App) {
         dim(SCREEN, 0.8),
     );
 
-    let lines = visible((app.typing_secs() * 1000.0) as u64);
+    let mut lines = visible((app.typing_secs() * 1000.0) as u64);
     let room = panel.height as usize - 1;
+    // Con `raw`, cada golpe se lleva una línea.
+    if let Some(Moment::Kick(beat, _)) = app.raw() {
+        let last = lines
+            .len()
+            .min(room)
+            .saturating_sub(beat.saturating_sub(ERASE));
+        lines.drain(..lines.len() - last);
+    }
     let skip = lines.len().saturating_sub(room);
     let last = lines.len().saturating_sub(1);
     for (row, (position, &(index, typed))) in lines.iter().enumerate().skip(skip).enumerate() {

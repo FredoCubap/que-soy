@@ -4,6 +4,7 @@ use std::time::Duration;
 
 use crate::{
     glitch,
+    raw::{self, Moment},
     script::{CONVERSATION, Exchange, REPLIES},
     shell::{FALL, Shell, Tone, is_serious, normalize},
 };
@@ -13,6 +14,14 @@ pub const FRAME: Duration = Duration::from_millis(33);
 
 /// Con esto callado, ya no sale decir la verdad.
 const TOO_MUCH: usize = 4;
+
+/// Lo que dura la calma después de `raw`. La música apaga el ruido, no lo que se calló.
+const CALM: Duration = Duration::from_secs(45);
+/// Mientras se use, no se acaba: cada tecla asegura al menos esto. Y avisa antes de irse.
+const CALM_KEPT: Duration = Duration::from_secs(25);
+const CALM_WARNING: Duration = Duration::from_secs(10);
+/// Lo que tarda en oírse el sonido desde que se pide: la imagen lo espera.
+const SOUND_DELAY: Duration = Duration::from_millis(80);
 
 /// Cuánto te sostiene la mirada el ojo después de cada tecla.
 const STARE: Duration = Duration::from_millis(2500);
@@ -88,6 +97,10 @@ pub struct App {
     /// Hilos que se acaban de soltar y desde cuándo caen.
     pub falling: Vec<(usize, Duration)>,
     pub shell: Shell,
+    raw_at: Option<Duration>,
+    /// Ya terminaron los golpes y empezó la calma.
+    landed: bool,
+    calm_until: Duration,
     /// Última vez que el jugador hizo algo.
     pub touched_at: Duration,
     /// Párpado del ojo de la ventana, de 0 (cerrado) a 1.
@@ -126,6 +139,9 @@ impl App {
             kept: Vec::new(),
             falling: Vec::new(),
             shell: Shell::default(),
+            raw_at: None,
+            landed: false,
+            calm_until: Duration::ZERO,
             touched_at: Duration::ZERO,
             eye: 0.0,
             loom: 0.0,
@@ -157,6 +173,12 @@ impl App {
         self.move_eyelid(elapsed);
         self.move_eye(elapsed);
         self.shell.tick(elapsed);
+        match self.raw() {
+            Some(Moment::Tail) if !self.landed => self.land(),
+            Some(Moment::Over) => self.raw_at = None,
+            _ => {}
+        }
+        self.keep_calm(elapsed);
         self.falling
             .retain(|(_, at)| now.saturating_sub(*at) < FALL);
         self.now = now;
@@ -175,6 +197,14 @@ impl App {
     }
 
     pub fn apply(&mut self, action: Action) {
+        // Mientras suena, solo queda la puerta o irse.
+        let leaves = matches!(action, Action::OpenDoor | Action::Restart | Action::Quit);
+        if self.performing() && !leaves && action != Action::ToggleSoft {
+            return;
+        }
+        if self.calm() {
+            self.calm_until = self.calm_until.max(self.now + CALM_KEPT);
+        }
         // Usar la terminal lateral no ahuyenta al ojo: atrae su mirada.
         if self.shell.open || action == Action::ToggleShell {
             self.typed_at = Some(self.now);
@@ -186,6 +216,7 @@ impl App {
             Action::OpenDoor if self.scene == Scene::Room => self.open_door(),
             Action::Hide if self.exchange().is_some() => {
                 self.kept.push(self.answered);
+                self.calm_until = Duration::ZERO;
                 self.next_message();
             }
             Action::Speak if self.exchange().is_some() && self.can_speak() => {
@@ -212,6 +243,7 @@ impl App {
     /// El párpado se abre despacio y se cierra deprisa.
     fn move_eyelid(&mut self, elapsed: f32) {
         let target = match self.active_glitch() {
+            _ if self.raw_at.is_some() => f32::from(self.eye_holds()),
             3 => 1.0,
             // Con ruido medio solo asoma un momento: puede que no hayas visto nada.
             2 if self.now.as_millis() % 9000 > 7600 => 0.3,
@@ -226,7 +258,11 @@ impl App {
 
     fn move_eye(&mut self, elapsed: f32) {
         let idle = self.now.saturating_sub(self.touched_at) > LOOM_AFTER;
-        if idle && self.active_glitch() == 3 && self.eye >= 1.0 {
+        let out = match self.raw_at {
+            Some(_) => self.eye_holds(),
+            None => idle && self.active_glitch() == 3 && self.eye >= 1.0,
+        };
+        if out {
             self.loom = (self.loom + elapsed / 3.0).min(1.0);
             self.loom_secs += elapsed;
         } else {
@@ -290,7 +326,12 @@ impl App {
     }
 
     pub fn strain(&self) -> f32 {
-        self.strain
+        match self.raw() {
+            Some(Moment::Flood(t)) => t,
+            Some(Moment::Kick(beat, _)) => 0.8 - 0.8 * beat as f32 / raw::EYE_CLOSES as f32,
+            Some(_) => 0.0,
+            None => self.strain,
+        }
     }
 
     pub fn typing_secs(&self) -> f32 {
@@ -311,6 +352,9 @@ impl App {
 
     /// Apertura del ojo ahora mismo, con un parpadeo lento cada tanto.
     pub fn eye_open(&self) -> f32 {
+        if self.raw_at.is_some() {
+            return self.eye;
+        }
         let blink = (self.now.as_secs_f32() % 7.0 - 6.6).abs() / 0.35;
         self.eye * blink.min(1.0)
     }
@@ -319,7 +363,91 @@ impl App {
         self.now.saturating_sub(self.touched_at) < STARE
     }
 
+    /// En qué momento de `raw` estamos, si está sonando.
+    pub fn raw(&self) -> Option<Moment> {
+        let secs = self
+            .now
+            .saturating_sub(self.raw_at? + SOUND_DELAY)
+            .as_secs_f32();
+        Some(raw::moment(secs))
+    }
+
+    /// Fuerza del último golpe, de 1 a 0.
+    pub fn kick(&self) -> f32 {
+        match self.raw() {
+            Some(Moment::Kick(_, phase)) => (-phase * 5.0).exp(),
+            _ => 0.0,
+        }
+    }
+
+    /// Suena, y todavía no toca hacer nada más que oírlo.
+    pub fn performing(&self) -> bool {
+        self.raw()
+            .is_some_and(|moment| !matches!(moment, Moment::Tail | Moment::Over))
+    }
+
+    pub fn calm(&self) -> bool {
+        self.scene == Scene::Room && self.now < self.calm_until
+    }
+
+    /// Se acabaron los golpes: vuelve la terminal, y es el mejor momento para hablar.
+    fn land(&mut self) {
+        self.landed = true;
+        self.calm_until = self.now + CALM;
+        if !self.shell.open {
+            self.shell.toggle();
+        }
+        self.shell.clear();
+        self.shell.say(Tone::Calm, "ya.");
+        let next = match (self.kept.is_empty(), self.exchange().is_some()) {
+            (false, _) => {
+                "no hay ruido. aprovecha: escribe una de las frases de arriba y suéltala."
+            }
+            (true, true) => "no hay ruido. ahora sí puedes contestar.",
+            (true, false) => "no hay ruido ni hilos. queda la puerta: abrir",
+        };
+        self.shell.say(Tone::Calm, next);
+    }
+
+    /// Sin nada callado, la calma se queda. Con hilos, avisa antes de irse.
+    fn keep_calm(&mut self, elapsed: f32) {
+        if !self.calm() {
+            return;
+        }
+        if self.kept.is_empty() {
+            self.calm_until = self.now + CALM;
+            return;
+        }
+        let left = self.calm_until - self.now;
+        let before = left + Duration::from_secs_f32(elapsed);
+        if left <= CALM_WARNING && before > CALM_WARNING {
+            self.shell.say(
+                Tone::Calm,
+                "se está acabando. si no sueltas nada, el ruido vuelve.",
+            );
+        }
+    }
+
+    /// Cuando ya no queda nada por contestar ni por soltar, solo falta abrir.
+    fn point_to_the_door(&mut self) {
+        if self.kept.is_empty() && self.exchange().is_none() {
+            self.shell.say(
+                Tone::Calm,
+                "ya está todo dicho. y siguen tocando. escribe: abrir",
+            );
+        }
+    }
+
+    fn eye_holds(&self) -> bool {
+        match self.raw() {
+            Some(Moment::Flood(_) | Moment::Silence) => true,
+            Some(Moment::Kick(beat, _)) => beat < raw::EYE_CLOSES,
+            _ => false,
+        }
+    }
+
     fn open_door(&mut self) {
+        self.raw_at = None;
         self.scene = Scene::Turning { since: self.now };
         self.shell.open = false;
         // Nadie los corta: al abrir, simplemente se caen.
@@ -360,6 +488,7 @@ impl App {
                 n => format!("lo dijiste. quedan {n} hilos."),
             };
             self.shell.say(Tone::Warm, left);
+            self.point_to_the_door();
             return;
         }
         if let Some(exchange) = self.exchange() {
@@ -373,6 +502,7 @@ impl App {
                 if self.can_speak() {
                     self.apply(Action::Speak);
                     self.shell.say(Tone::Warm, "lo dijiste.");
+                    self.point_to_the_door();
                 } else {
                     self.shell
                         .say(Tone::Reply, "no te sale. suelta antes un hilo de arriba.");
@@ -380,8 +510,24 @@ impl App {
                 return;
             }
         }
+        if ["raw", "rawstyle", "hardstyle", "180"].contains(&typed.as_str()) {
+            if watched || self.calm() {
+                self.shell.open = false;
+                self.landed = false;
+                self.raw_at = Some(self.now);
+            } else {
+                self.shell.say(
+                    Tone::Reply,
+                    "todavía no. guárdalo para cuando no quepa nada más.",
+                );
+            }
+            return;
+        }
         match typed.as_str() {
-            "help" | "clear" | "exit" if watched => self.shell.wander(&typed, self.now),
+            "help" | "exit" if watched || self.calm() => {
+                self.shell.wander(&typed, self.now, self.calm());
+            }
+            "clear" if watched => self.shell.wander(&typed, self.now, false),
             "ayuda" | "help" => {
                 for line in [
                     "contesta el mensaje con 1, con 2 o escribiendo la frase.",
@@ -395,12 +541,15 @@ impl App {
                         Tone::Chaos,
                         "y mientras te mire: cualquier comando. lo que sea.",
                     );
+                    self.shell.say(Tone::Warm, "y si ya no cabe nada más: raw");
                 }
             }
             "abrir" | "abrir la puerta" => self.open_door(),
             "limpiar" | "clear" => self.shell.clear(),
             "salir" | "exit" => self.shell.toggle(),
-            _ if watched => self.shell.wander(&typed, self.now),
+            _ if watched || self.calm() => {
+                self.shell.wander(&typed, self.now, self.calm());
+            }
             _ => match REPLIES.iter().find(|(known, _)| *known == typed) {
                 Some((_, reply)) => self.shell.say(Tone::Reply, *reply),
                 None => {
@@ -421,6 +570,8 @@ impl App {
         self.kept.clear();
         self.falling.clear();
         self.shell = Shell::default();
+        self.raw_at = None;
+        self.calm_until = Duration::ZERO;
         self.message_at = self.now;
         self.forced_glitch = None;
         self.typing_secs = 0.0;
@@ -441,13 +592,20 @@ impl App {
 
     /// Soltar algo solo funciona a tiempo. La puerta, en cambio, siempre se puede abrir.
     pub fn can_speak(&self) -> bool {
-        self.kept.len() < TOO_MUCH
+        self.kept.len() < TOO_MUCH || self.calm()
     }
 
     /// Ruido que se ve de verdad: cuando él aparece, no hay ninguno.
     pub fn active_glitch(&self) -> u8 {
         if self.scene != Scene::Room {
             return 0;
+        }
+        match self.raw() {
+            Some(Moment::Flood(_)) => return 3,
+            Some(Moment::Kick(beat, _)) => return 3_usize.saturating_sub(beat / 16) as u8,
+            Some(_) => return 0,
+            None if self.calm() => return 0,
+            None => {}
         }
         self.forced_glitch.unwrap_or(match self.kept.len() {
             0 | 1 => 1,
@@ -646,6 +804,75 @@ mod tests {
         write(&mut app, CONVERSATION[0].speak);
         advance(&mut app, 2);
         assert_eq!(app.loom(), 0.0);
+    }
+
+    #[test]
+    fn raw_clears_the_noise_but_not_the_threads() {
+        let mut app = App::in_room();
+        app.apply(Action::ToggleShell);
+        write(&mut app, "raw");
+        assert_eq!(app.raw(), None);
+        (0..TOO_MUCH).for_each(|_| write(&mut app, "1"));
+        let advance = |app: &mut App, seconds: f32| {
+            (0..(seconds * 30.0) as usize).for_each(|_| app.tick(app.now + FRAME));
+        };
+        advance(&mut app, 12.0);
+        write(&mut app, "raw");
+        assert!(matches!(app.raw(), Some(Moment::Flood(_))));
+        // Mientras suena no se puede callar nada más.
+        app.apply(Action::Hide);
+        assert_eq!(app.kept.len(), TOO_MUCH);
+        advance(&mut app, raw::DROP + 5.0);
+        assert!(app.eye_open() == 1.0 && app.loom() == 1.0);
+        advance(&mut app, 15.0);
+        assert_eq!((app.eye_open(), app.loom()), (0.0, 0.0));
+        // Al terminar los golpes ya se puede actuar, aunque quede la cola del sonido.
+        advance(&mut app, 5.0);
+        assert!(app.calm() && !app.performing() && app.shell.open);
+        assert!(app.can_speak());
+        write(&mut app, "uptime");
+        assert_eq!(app.shell.last_tone(), Some(Tone::Calm));
+        advance(&mut app, 5.0);
+        assert_eq!((app.raw(), app.active_glitch()), (None, 0));
+        assert_eq!(app.kept.len(), TOO_MUCH);
+        app.apply(Action::ToggleShell);
+        // La calma se acaba si no se suelta nada.
+        advance(&mut app, 50.0);
+        assert_eq!(app.active_glitch(), 3);
+        // Y la puerta corta la música cuando sea.
+        advance(&mut app, 12.0);
+        app.apply(Action::ToggleShell);
+        write(&mut app, "raw");
+        app.apply(Action::OpenDoor);
+        assert_eq!(app.raw(), None);
+        assert!(matches!(app.scene, Scene::Turning { .. }));
+    }
+
+    #[test]
+    fn calm_lasts_while_used_and_stays_when_everything_is_said() {
+        let mut app = App::in_room();
+        (0..TOO_MUCH).for_each(|_| app.apply(Action::Hide));
+        app.land();
+        let advance = |app: &mut App, seconds: u32| {
+            (0..seconds * 30).for_each(|_| app.tick(app.now + FRAME));
+        };
+        for _ in 0..5 {
+            advance(&mut app, 20);
+            write(&mut app, "hola");
+            assert!(app.calm());
+        }
+        // Con todo atado, ahora sí sale la verdad.
+        write(&mut app, "2");
+        assert_eq!(app.answered, TOO_MUCH + 1);
+        for index in app.kept.clone() {
+            write(&mut app, CONVERSATION[index].speak);
+        }
+        advance(&mut app, 300);
+        assert!(app.calm() && app.active_glitch() == 0);
+        // Callarse otra vez la rompe.
+        app.apply(Action::ToggleShell);
+        app.apply(Action::Hide);
+        assert!(!app.calm());
     }
 
     #[test]

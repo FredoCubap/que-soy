@@ -633,6 +633,7 @@ pared, paredes | ira | la pared no tuvo la culpa.
 techo | vacio | conozco cada grieta por su nombre.
 suelo, piso | tristeza | a veces es el mejor sitio para sentarse a pensar.
 espejo | caos | hoy llegó tarde el reflejo.
+espejo, reflejo | tristeza | en cada una me reconozco menos.
 lampara | vacio | fundida desde marzo.
 libro, libros | tristeza | subrayé una frase. ya no sé por qué, pero la subrayé fuerte.
 cenicero, cigarro, cigarrillo, humo | caos | el humo escribe. lee rápido.
@@ -775,6 +776,7 @@ quien soy, que soy | vacio | esa es la pregunta. no la respondas con prisa.
 * | tristeza | hoy alguien me preguntó cómo estaba y casi contesto.
 * | tristeza | lo peor fue lo normal que era el día.
 * | tristeza | me quedó grande la tarde.
+* | tristeza | no me alcanzó el tiempo para elegir.
 * | tristeza | guardo la voz en un audio de cuatro segundos.
 * | vacio | el techo tiene 212 puntos. los conté.
 * | vacio | me puse los zapatos. me los quité.
@@ -802,3 +804,69 @@ quien soy, que soy | vacio | esa es la pregunta. no la respondas con prisa.
 * | caos | si lees esto al revés, sigue sin tener sentido.
 * | caos | apagué el ventilador y el ventilador siguió pensando.
 * | caos | esta frase es la número siete. las demás también.
+
+# --- la calma ---
+# El ánimo «calma» solo se oye después de «raw», mientras dura el silencio.
+ls, dir | calma | cama  mesa  ventana  puerta. todo en su sitio. tú también.
+cd, pwd | calma | aquí. sin más.
+uptime | calma | 41 días en pie. con todo, 41 días.
+free, df | calma | hay sitio.
+top, htop, ps | calma | 1 proceso: respirar.
+systemctl, service | calma | dormir.service: listo para cuando quieras.
+journalctl, dmesg | calma | sin novedad. por fin sin novedad.
+history | calma | mira cuántas veces seguiste.
+git, git status | calma | tu árbol está limpio. esta vez me lo creo.
+git log | calma | arreglos temporales que aguantaron nueve años. no está mal.
+git blame | calma | había más nombres. no eras solo tú.
+rm, rm rf | calma | ahora no hace falta borrar nada.
+kill, killall | calma | se fue sola. la rabia, a ratos, se va sola.
+sudo, su | calma | permiso concedido. nunca hizo falta.
+ping | calma | respuesta desde la puerta: 1 ms
+vim, vi, nano | calma | página en blanco. de las buenas.
+cat | calma | miau. esta vez sí.
+sleep, dormir | calma | esta noche se puede.
+exit, quit, logout | calma | cuando quieras. no hay prisa.
+help | calma | dilo con tus palabras. aquí se oye bien.
+whoami, quien soy, que soy | calma | el que aguantó hasta el último golpe. por ahora basta con eso.
+hola | calma | hola. ahora sí te oigo.
+gracias | calma | a ti, por quedarte.
+perdon, lo siento | calma | ya está.
+ojo, mirar | calma | cerrado. también él descansa.
+espejo, reflejo | calma | cambiaste. alguien tuvo que quedarse para notarlo.
+ventana | calma | solo es la noche.
+cama | calma | a dos pasos. dos.
+puerta | calma | siguen tocando. con calma. escribe: abrir
+hilo, hilos | calma | míralos ahora que no aprietan.
+ruido | calma | ¿cuál?
+silencio | calma | escúchalo un rato. es tuyo.
+nada, vacio | calma | esto no es nada. esto es espacio.
+rabia, ira | calma | se quedó sin fuerza. pregúntale qué quería.
+miedo | calma | visto así, era más pequeño.
+tristeza, triste | calma | puede quedarse sentada aquí al lado.
+solo, estoy solo | calma | escucha: toc, toc.
+estoy bien, bien, todo bien | calma | esta vez casi suena a verdad.
+estoy mal, mal | calma | vale. aquí se puede.
+estoy cansado, cansado | calma | normal. acabas de pasar por todo eso.
+me arrepiento | calma | elegiste con lo que sabías esa noche.
+elegi mal | calma | puede ser. y todavía te toca elegir otras.
+no se | calma | no hace falta saberlo hoy.
+que hago, que hago ahora | calma | una cosa: suelta un hilo. o abre. o quédate un rato.
+musica | calma | 180 por minuto, y de pronto se podía pensar.
+amigo | calma | seguro que habría puesto otra.
+respirar, respira | calma | ya lo estás haciendo.
+* | calma | se oye el ventilador. qué lujo.
+* | calma | no hay que contestar a todo.
+* | calma | la misma habitación. parece más grande.
+* | calma | puedes escribir despacio.
+* | calma | nadie está mirando.
+* | calma | lo que pensabas sigue ahí, pero ya no grita.
+* | calma | esto también eres tú.
+* | calma | dura poco. por eso se nota.
+* | calma | los libros siguen en su sitio. los conté: están todos.
+* | calma | el café está frío y no importa.
+* | calma | tenías los hombros en las orejas. bájalos.
+* | calma | di una cosa cierta. una pequeña.
+* | calma | si vuelve el ruido, ya sabes que se puede parar.
+* | calma | no tienes que decidir nada en este minuto.
+* | calma | alguien sigue tocando, sin prisa.
+* | calma | te oigo.
