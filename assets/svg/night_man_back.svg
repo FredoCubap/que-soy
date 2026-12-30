@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 576">
+  <!-- Sin fondo: lo vacío es transparente y deja ver la habitación. -->
+  <!-- silla -->
+  <path d="M960 452L1000 446L960 576H912ZM1098 404L1138 402L1104 576H1064Z" fill="#666"/>
+  <path d="M990 470L1110 424V462L980 512Z" fill="#666"/>
+  <!-- cuello -->
+  <path d="M790 200L900 150L930 250L820 290Z" fill="#777"/>
+  <!-- camiseta -->
+  <path d="M836 262Q900 262 936 236Q1010 262 1040 340Q1070 430 1020 576H758L728 500Q728 380 790 312Z" fill="#c8c8c8" stroke="#fff" stroke-width="5"/>
+  <path d="M842 330Q890 400 866 520L836 534L722 500" fill="none" stroke="#333" stroke-width="8"/>
+  <!-- brazo -->
+  <path d="M722 506L832 536L790 576H600L690 552Z" fill="#888"/>
+  <!-- a mitad del giro: solo se ve la nuca -->
+  <path d="M752 196Q748 250 800 262H842Q884 246 880 196Z" fill="#8a8a8a"/>
+  <path d="M716 108Q690 90 702 60Q716 24 762 18Q808 0 856 18Q910 34 908 90Q914 150 880 200Q816 222 750 200Q716 160 716 108Z" fill="#3c3c3c"/>
+  <ellipse cx="722" cy="160" rx="10" ry="22" fill="#ccc"/>
+  <ellipse cx="900" cy="160" rx="10" ry="22" fill="#ccc"/>
+</svg>

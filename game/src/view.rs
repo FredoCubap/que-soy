@@ -53,6 +53,8 @@ pub fn draw(frame: &mut Frame, app: &App) {
             return night::title(buf, area, app);
         }
         Scene::Room => room(buf, area, app),
+        // Nada de texto mientras se gira: solo el silencio.
+        Scene::Turning { .. } => night::draw(buf, area, app),
         Scene::Opening { .. } => opening(buf, area, app),
         Scene::Street => street(buf, area, area, app),
     }
@@ -338,7 +340,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        app::{Action, OPENING},
+        app::{Action, OPENING, TURNING},
         script::CONVERSATION,
     };
 
@@ -381,8 +383,8 @@ mod tests {
             app.apply(Action::SetGlitch(3));
             screen(&app, w, h);
             app.apply(Action::OpenDoor);
-            for step in 0..=20 {
-                app.tick(OPENING * step / 20);
+            for step in 0..=40 {
+                app.tick((TURNING + OPENING) * step / 40);
                 screen(&app, w, h);
             }
         }
@@ -472,6 +474,11 @@ mod tests {
         }
         app.apply(Action::OpenDoor);
         let start = app.now;
+        for ms in [500, 1100, 3500] {
+            app.tick(start + Duration::from_millis(ms));
+            println!("--- giro {ms} ms\n{}", screen(&app, w, h));
+        }
+        let start = start + TURNING;
         for step in [1, 2, 4] {
             app.tick(start + OPENING * step / 4);
             println!("--- apertura {step}/4\n{}", screen(&app, w, h));

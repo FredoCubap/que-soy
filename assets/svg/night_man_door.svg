@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 576">
+  <!-- Sin fondo: lo vacío es transparente y deja ver la habitación. -->
+  <!-- silla -->
+  <path d="M960 452L1000 446L960 576H912ZM1098 404L1138 402L1104 576H1064Z" fill="#666"/>
+  <path d="M990 470L1110 424V462L980 512Z" fill="#666"/>
+  <!-- cuello -->
+  <path d="M790 200L900 150L930 250L820 290Z" fill="#777"/>
+  <!-- camiseta -->
+  <path d="M836 262Q900 262 936 236Q1010 262 1040 340Q1070 430 1020 576H758L728 500Q728 380 790 312Z" fill="#c8c8c8" stroke="#fff" stroke-width="5"/>
+  <path d="M842 330Q890 400 866 520L836 534L722 500" fill="none" stroke="#333" stroke-width="8"/>
+  <!-- brazo -->
+  <path d="M722 506L832 536L790 576H600L690 552Z" fill="#888"/>
+  <!-- la misma cabeza de night_man.svg, en espejo: mira hacia la puerta -->
+  <g transform="translate(1620 0) scale(-1 1)">
+  <!-- cara: la luz de la puerta le da de frente -->
+  <path d="M722 96L712 140L698 188L714 198L712 214L722 222L720 236L732 262L770 264L826 226V96Z" fill="#fff"/>
+  <path d="M770 264L826 226V110H786L792 200Z" fill="#8a8a8a"/>
+  <path d="M716 150H744" stroke="#000" stroke-width="12"/>
+  <!-- pelo rizado -->
+  <path d="M716 108Q676 96 688 64Q700 26 752 20Q800 0 850 18Q908 34 906 90Q912 140 888 184L858 176L838 120L770 112Z" fill="#3c3c3c"/>
+  <!-- oreja -->
+  <ellipse cx="822" cy="166" rx="14" ry="26" fill="#ccc"/>
+  </g>
+</svg>

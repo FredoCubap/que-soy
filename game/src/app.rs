@@ -10,6 +10,12 @@ pub const FRAME: Duration = Duration::from_millis(33);
 /// Con esto callado, ya no sale decir la verdad.
 const TOO_MUCH: usize = 4;
 
+/// Desde que se abre la puerta hasta que entra la calle: él se gira.
+pub const TURNING: Duration = Duration::from_millis(3600);
+/// Dentro del giro: cuándo deja la pantalla y cuándo ya mira a la puerta.
+const LOOK_AWAY: Duration = Duration::from_millis(900);
+const FACE_DOOR: Duration = Duration::from_millis(1400);
+
 /// Cuánto tarda la pantalla en abrirse cuando se abre la puerta.
 pub const OPENING: Duration = Duration::from_millis(2500);
 
@@ -17,8 +23,17 @@ pub const OPENING: Duration = Duration::from_millis(2500);
 pub enum Scene {
     Title,
     Room,
+    Turning { since: Duration },
     Opening { since: Duration },
     Street,
+}
+
+/// Hacia dónde mira él.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pose {
+    Screen,
+    Back,
+    Door,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,6 +92,13 @@ impl App {
 
     pub fn tick(&mut self, now: Duration) {
         self.now = now;
+        if let Scene::Turning { since } = self.scene
+            && now.saturating_sub(since) >= TURNING
+        {
+            self.scene = Scene::Opening {
+                since: since + TURNING,
+            };
+        }
         if let Scene::Opening { since } = self.scene
             && now.saturating_sub(since) >= OPENING
         {
@@ -88,7 +110,7 @@ impl App {
         match action {
             Action::Start if self.scene == Scene::Title => self.enter_room(),
             Action::OpenDoor if self.scene == Scene::Room => {
-                self.scene = Scene::Opening { since: self.now };
+                self.scene = Scene::Turning { since: self.now };
             }
             Action::Hide if self.exchange().is_some() => {
                 self.kept += 1;
@@ -144,10 +166,37 @@ impl App {
         })
     }
 
+    /// Cuándo se abrió la puerta, si ya se abrió. A partir de ahí nadie sigue escribiendo código.
+    pub fn door_opened_at(&self) -> Option<Duration> {
+        match self.scene {
+            Scene::Title | Scene::Room => None,
+            Scene::Turning { since } => Some(since),
+            Scene::Opening { since } => Some(since.saturating_sub(TURNING)),
+            Scene::Street => Some(Duration::ZERO),
+        }
+    }
+
+    pub fn pose(&self) -> Pose {
+        match self.door_opened_at().map(|at| self.now.saturating_sub(at)) {
+            Some(elapsed) if elapsed >= FACE_DOOR => Pose::Door,
+            Some(elapsed) if elapsed >= LOOK_AWAY => Pose::Back,
+            _ => Pose::Screen,
+        }
+    }
+
+    /// Cuánta luz de la puerta le llega, de 0 a 1.
+    pub fn warmth(&self) -> f32 {
+        let Some(at) = self.door_opened_at() else {
+            return 0.0;
+        };
+        let lit = self.now.saturating_sub(at + LOOK_AWAY).as_secs_f32();
+        (lit / (TURNING - LOOK_AWAY).as_secs_f32()).clamp(0.0, 1.0)
+    }
+
     /// Avance de la apertura, de 0 a 1, con entrada y salida suaves.
     pub fn opening_progress(&self) -> f32 {
         match self.scene {
-            Scene::Title | Scene::Room => 0.0,
+            Scene::Title | Scene::Room | Scene::Turning { .. } => 0.0,
             Scene::Street => 1.0,
             Scene::Opening { since } => {
                 let t = self.now.saturating_sub(since).as_secs_f32() / OPENING.as_secs_f32();
@@ -167,12 +216,33 @@ mod tests {
         let mut app = App::in_room();
         app.apply(Action::OpenDoor);
         assert_eq!(app.active_glitch(), 0);
-        app.tick(OPENING / 2);
+        app.tick(TURNING + OPENING / 2);
         assert!((app.opening_progress() - 0.5).abs() < 0.01);
-        app.tick(OPENING);
+        app.tick(TURNING + OPENING);
         assert_eq!(app.scene, Scene::Street);
         app.apply(Action::Hide);
         assert_eq!(app.answered, 0);
+    }
+
+    #[test]
+    fn he_turns_before_the_street_comes_in() {
+        let mut app = App::in_room();
+        app.tick(Duration::from_secs(10));
+        app.apply(Action::OpenDoor);
+        let mut poses = vec![app.pose()];
+        let mut warmth = app.warmth();
+        for ms in (0..3600).step_by(33) {
+            app.tick(Duration::from_millis(10_000 + ms));
+            assert!(matches!(app.scene, Scene::Turning { .. }));
+            assert!(app.warmth() >= warmth);
+            warmth = app.warmth();
+            poses.push(app.pose());
+        }
+        poses.dedup();
+        assert_eq!(poses, [Pose::Screen, Pose::Back, Pose::Door]);
+        app.tick(Duration::from_millis(13_600));
+        assert!(matches!(app.scene, Scene::Opening { .. }));
+        assert_eq!((app.pose(), app.warmth()), (Pose::Door, 1.0));
     }
 
     #[test]
@@ -197,6 +267,6 @@ mod tests {
         (0..50).for_each(|_| app.apply(Action::Hide));
         assert_eq!(app.answered, CONVERSATION.len());
         app.apply(Action::OpenDoor);
-        assert!(matches!(app.scene, Scene::Opening { .. }));
+        assert!(matches!(app.scene, Scene::Turning { .. }));
     }
 }
