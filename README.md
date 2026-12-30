@@ -17,6 +17,7 @@ Necesita una terminal de 80x24 o más.
 | `D` | Contestar de verdad |
 | `0` a `3` | Fijar el ruido a mano, para probar |
 | `G` | Ruido suave |
+| `Tab` | Abrir o cerrar la terminal lateral |
 | `R` | Reiniciar |
 | `Q` / `Esc` | Salir |
 
@@ -28,6 +29,8 @@ Se editan en `assets/text`, y cada archivo explica su formato arriba:
 
 - `thoughts.txt`: pensamientos que cruzan la pantalla, con el nivel de ruido desde el que aparecen.
 - `conversation.txt`: mensajes que llegan y las dos formas de contestarlos.
+- `mind.txt`: cientos de comandos y frases que contesta esa terminal cuando el ojo está fuera.
+- `shell.txt`: lo que contesta la terminal lateral. Tampoco ejecuta nada.
 - `terminal.txt`: lo que alguien teclea bajo el ojo, y en qué se tuerce. No se ejecuta nada.
 
 `cargo test` avisa si una línea está mal escrita.

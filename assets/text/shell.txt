@@ -1,0 +1,13 @@
+# Lo que contesta la terminal lateral. Es texto: no se ejecuta nada.
+#   lo que se escribe, otra forma de escribirlo | respuesta
+# No importan mayúsculas, acentos ni signos. Las frases calladas no van aquí: salen de
+# conversation.txt. Estas órdenes ya existen: ayuda, abrir, limpiar, salir.
+
+hola | aquí sigo.
+whoami, quien soy, que soy | todavía lo estoy averiguando.
+no pasa nada, estoy bien, todo bien | eso ya lo dijiste.
+ojo, mirar | si lo miras, te mira.
+puerta | sigue ahí. escribe: abrir
+dormir | error: todo!()
+ls | cama  escritorio  ventana  puerta
+sudo | aquí nadie manda tanto.

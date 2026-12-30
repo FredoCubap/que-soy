@@ -6,6 +6,7 @@ mod eye;
 mod glitch;
 mod night;
 mod script;
+mod shell;
 mod view;
 
 use std::{
@@ -53,7 +54,7 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
         while !app.quit && event::poll(FRAME.saturating_sub(frame_start.elapsed()))? {
             match event::read()? {
                 Event::Key(key) => {
-                    if let Some(action) = action_for(key, app.scene) {
+                    if let Some(action) = action_for(key, &app) {
                         app.apply(action);
                     }
                 }
@@ -68,17 +69,28 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
     Ok(())
 }
 
-fn action_for(key: KeyEvent, scene: Scene) -> Option<Action> {
+fn action_for(key: KeyEvent, app: &App) -> Option<Action> {
     if key.kind != KeyEventKind::Press {
         return None;
     }
     if key.modifiers.contains(KeyModifiers::CONTROL) {
         return (key.code == KeyCode::Char('c')).then_some(Action::Quit);
     }
+    // Con la terminal abierta, las letras son para escribir.
+    if app.shell.open {
+        return match key.code {
+            KeyCode::Esc | KeyCode::Tab => Some(Action::ToggleShell),
+            KeyCode::Enter => Some(Action::Submit),
+            KeyCode::Backspace => Some(Action::Erase),
+            KeyCode::Char(c) => Some(Action::Type(c)),
+            _ => None,
+        };
+    }
     match key.code {
         KeyCode::Esc | KeyCode::Char('q' | 'Q') => Some(Action::Quit),
         // En el inicio, cualquier otra tecla solo empieza la historia.
-        _ if scene == Scene::Title => Some(Action::Start),
+        _ if app.scene == Scene::Title => Some(Action::Start),
+        KeyCode::Tab => Some(Action::ToggleShell),
         KeyCode::Char(c) => match c.to_ascii_lowercase() {
             'a' => Some(Action::OpenDoor),
             's' => Some(Action::Hide),

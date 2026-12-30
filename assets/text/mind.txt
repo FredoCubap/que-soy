@@ -1,0 +1,804 @@
+# Lo que contesta la terminal lateral cuando el ojo está fuera. No se ejecuta nada.
+#   comando, otro comando | ánimo | respuesta
+# Ánimos: ira, tristeza, vacio, caos. Un comando puede repetirse: saldrá una u otra respuesta.
+# Con * en vez de comando, la frase sirve para cualquier cosa que no esté en la lista.
+# No importan mayúsculas, acentos ni signos. «ls -la» encuentra «ls» si no hay nada más exacto.
+
+# --- archivos ---
+ls, dir | vacio | total 0
+ls | tristeza | fotos_viejas  mensajes_sin_enviar  cosas_que_iba_a_decir
+ls | ira | todo tirado. todo. y nadie lo recoge.
+cd | vacio | cambiaste de carpeta. sigue siendo el mismo cuarto.
+pwd | tristeza | /home/yo/donde/siempre
+mkdir | ira | ya hay demasiadas cosas aquí dentro.
+rmdir | tristeza | no se puede: el directorio no está vacío. nunca lo estuvo.
+rm | ira | borrar no es lo mismo que olvidar.
+rm rf | ira | ¿todo? ¿de verdad crees que se borra así?
+cp | caos | copiado. copiado. copiado. ¿cuál era el original?
+mv | tristeza | lo moviste de sitio. duele igual.
+touch | vacio | creaste algo vacío. bienvenido.
+cat | caos | miau. perdón. no era eso.
+tac | caos | oiverla se odot otnorp
+less | tristeza | cada vez menos.
+more | ira | ¿más? ¿todavía más?
+head | caos | la cabeza va por un lado.
+tail | caos | el resto llega tarde.
+find | tristeza | buscando… lo que buscas se llamaba de otra manera.
+locate | vacio | la base de datos es de cuando eras otro.
+which | caos | ¿cuál de todos?
+whereis | tristeza | donde lo dejaste. pero ya no es ese lugar.
+file | vacio | datos sin formato reconocido.
+stat | tristeza | último acceso: hace mucho. última modificación: anoche.
+ln | caos | una cosa lleva a otra y esa otra a la primera.
+readlink | caos | apunta a sí mismo.
+tree | vacio | . (0 directorios, 1 persona)
+du | ira | ¿cuánto ocupa? todo. ocupa todo.
+df | tristeza | queda sitio. lo que no queda son ganas de ordenarlo.
+ncdu | ira | el más grande se llama «lo que me hiciste».
+split | caos | dividido en dos. ninguna de las partes contesta.
+shred | ira | trizas. y las trizas también se leen.
+trash | tristeza | la papelera está llena de cosas buenas.
+
+# --- texto ---
+echo | vacio | eco… eco… eco…
+echo | caos | ¿eso lo dijiste tú o lo dije yo?
+printf | ira | con formato o sin formato, es la misma mierda.
+grep | tristeza | una coincidencia: todo.
+egrep | caos | demasiadas coincidencias para ser casualidad.
+sed | caos | cambié una palabra por otra. ahora la frase dice la verdad.
+awk | caos | columna 3: rabia. columna 4: lo que había debajo.
+cut | ira | corta ya. corta ya. corta ya.
+paste | caos | pegué dos días distintos. encajan.
+sort | tristeza | ordenado de menor a mayor. el último se sale de la pantalla.
+uniq | vacio | quitados los días repetidos. quedan cuatro.
+wc | tristeza | 0 dichas, 1.482 pensadas.
+tr | caos | cambié las aes por silencio.
+diff | tristeza | tú antes. tú ahora. las diferencias no caben.
+cmp | ira | deja de compararte.
+patch | tristeza | parche aplicado. se nota la costura.
+nl | vacio | 1. 2. 3. 4. 5. nada.
+rev | caos | odneitne et on oy
+fold | tristeza | doblado hasta que cupo en el bolsillo.
+column | vacio | ordenado en columnas. vacías, pero ordenadas.
+strings | caos | entre la basura se lee: aquí. estoy. aquí.
+xxd, hexdump, od | caos | 6e 6f 20 70 61 73 61 20 6e 61 64 61
+base64 | caos | bm8gcGFzYSBuYWRh. búscalo, si te atreves.
+fmt | vacio | el mismo texto, mejor peinado.
+tee | caos | lo dije y lo guardé. ahora existe dos veces.
+xargs | ira | uno tras otro tras otro tras otro. sin respirar.
+look | caos | no. mira tú.
+
+# --- editores ---
+vim, vi | ira | ¿cómo se sale de aquí? ¿CÓMO SE SALE DE AQUÍ?
+vim | caos | -- INSERTAR -- algo. lo que sea. INSERTA ALGO.
+nvim | caos | 47 complementos y ninguno sirve para esto.
+nano | tristeza | qué pequeño se ve todo desde aquí.
+emacs | caos | pulsa control, meta, escape, perdón, gracias.
+ed | vacio | ?
+code | tristeza | programar lo tapa un rato.
+code | vacio | un archivo nuevo. sin título. sin guardar.
+
+# --- procesos ---
+ps | caos | 214 pensamientos en ejecución. 1 responde.
+top, htop, btop | ira | rabia 98,7 %. todo lo demás, en espera.
+top | tristeza | arriba del todo: lo mismo que ayer.
+kill | ira | la rabia ignoró la señal. sigue corriendo.
+killall | ira | ninguno hizo caso. gritar tampoco funcionó.
+pkill | caos | ese proceso tenía tu nombre, así que no lo toqué.
+pgrep | caos | está. no sé dónde, pero está.
+nice | tristeza | sé amable contigo. prioridad: baja.
+renice | ira | ¿por qué siempre soy yo el que cede?
+bg | tristeza | seguirá doliendo en segundo plano.
+fg | ira | ¿querías verlo de frente? ahí lo tienes.
+jobs | tristeza | [1]+ detenido    vivir
+jobs | vacio | no hay trabajos. solo ocupaciones.
+nohup | caos | seguirá aunque cierres. siempre sigue aunque cierres.
+wait | vacio | esperando. nadie dijo a qué.
+sleep | tristeza | sleep: argumento inválido: «esta noche»
+timeout | ira | se acabó el tiempo de explicarse.
+time | tristeza | real 41d. en la cabeza, el doble.
+watch | caos | cada 2 segundos: lo mismo. lo mismo. ¿lo mismo?
+strace | caos | read() read() read() read() sin respuesta
+lsof | tristeza | demasiadas cosas abiertas. ninguna cerrada bien.
+fuser | ira | eso lo está usando alguien. siempre lo está usando alguien.
+crontab, cron | tristeza | 33 3 * * *  volver a pensarlo todo
+at | vacio | programado para luego. luego no tiene fecha.
+screen, tmux | caos | hay 6 sesiones abiertas. en todas estás discutiendo.
+trap | ira | caíste otra vez.
+systemctl | ira | paciencia.service: agotada tras 5 reintentos.
+systemctl | vacio | ganas.service: inactivo (muerto de sueño)
+service | tristeza | el servicio funciona. por fuera.
+journalctl | tristeza | ayer: nada. hoy: nada. y abajo, en letra pequeña, todo.
+
+# --- sistema ---
+uname | caos | se llama igual, pero no es el mismo de ayer.
+hostname | vacio | sin nombre todavía.
+uptime | ira | demasiado. llevo DEMASIADO.
+uptime | tristeza | en pie. nadie dijo que bien, pero en pie.
+date | tristeza | ese día otra vez, no. es otro. pero se le parece.
+cal | vacio | todos los cuadros iguales.
+hwclock | caos | el reloj dice una cosa y el cuerpo otra.
+free | ira | ¿libre? ¿LIBRE?
+vmstat, iostat | caos | entra todo. no sale nada.
+dmesg | caos | algo se conectó a las 3:33. nadie enchufó nada.
+lscpu | ira | un solo núcleo para todo esto.
+lsblk | tristeza | cabeza  234G  montada en /siempre
+lsusb | caos | bus 001: desconocido. te está mirando.
+lspci | vacio | todo conectado. a nada.
+lsmod | tristeza | cargado: por si acaso. cargado: por si acaso. cargado: por si acaso.
+modprobe | ira | no cargues con más.
+sysctl | vacio | sentir.nivel = 0
+env, printenv | tristeza | CASA=lejos  HOGAR=  IDIOMA=el que nadie habla
+export | ira | lo saqué fuera y ahora todos opinan.
+set | vacio | todo por defecto.
+unset | tristeza | ya no significa nada. mentira.
+alias | caos | «bien» es un alias de «no preguntes».
+unalias | tristeza | quité el apodo. todavía contesto cuando lo oigo.
+history | tristeza | 1 perdón  2 perdón  3 no pasa nada  4 perdón
+history | ira | ahí está todo lo que aguanté. con fecha y hora.
+source | caos | la fuente es una frase que alguien dijo hace once años.
+exec | ira | sin vuelta atrás, dijo. y volvió.
+eval | caos | me evalúo todo el tiempo. siempre suspendo.
+test | vacio | falso.
+true | caos | mentira.
+false | caos | ojalá.
+yes | ira | sí. sí. sí. a todo que sí. ¿y a mí quién?
+yes | caos | sí sí sí sí sí sí sí ¿a qué estoy diciendo que sí?
+no | ira | por fin. dilo más alto.
+seq | vacio | 1 2 3 4 5 6 7 1 2 3 4 5 6 7
+factor | caos | es primo. solo se divide entre él mismo.
+bc, expr | caos | 2 + 2 = depende de quién pregunte
+shutdown, poweroff, halt | tristeza | no se apaga. baja el brillo y descansa un rato.
+reboot | tristeza | mañana es lo más parecido que hay a reiniciar.
+suspend, hibernate | vacio | en pausa. la pantalla sigue encendida.
+logout | caos | cerraste la sesión. la otra sigue abierta.
+reset | tristeza | la terminal quedó limpia. qué envidia.
+sync | ira | nunca vamos al mismo tiempo.
+mount | tristeza | montado. pesa.
+umount | ira | no se puede soltar: está en uso.
+fsck | caos | errores encontrados: sí.
+mkfs | tristeza | empezar de cero borra también lo bueno.
+dd | ira | bloque a bloque. sin preguntar. así se rompe todo.
+badblocks | tristeza | hay sectores a los que mejor no entrar solo.
+swapon | caos | cambié sueño por horas de pantalla.
+swapoff | tristeza | devuélveme esas horas.
+
+# --- usuarios y permisos ---
+whoami | vacio | …
+whoami | ira | el que siempre se queda callado.
+whoami | caos | hoy, tres. mañana, vemos.
+who, w | caos | tú. y el de la ventana.
+id | tristeza | grupos: ninguno del todo.
+users | vacio | uno.
+last | tristeza | la última vez no sabías que era la última vez.
+su | ira | ser otro no arregla lo que hizo este.
+sudo | ira | ¿permiso? ¿OTRA VEZ tengo que pedir permiso?
+passwd | tristeza | la contraseña es un nombre. no la cambias por eso.
+chmod | ira | 000. nadie entra. NADIE.
+chmod | tristeza | 777. pasen todos. así me fue.
+chown | tristeza | era tuyo. nadie te lo dijo.
+chgrp | vacio | sin grupo.
+umask | caos | por defecto, escondido.
+useradd, adduser | tristeza | hay sitio. solo falta abrir.
+userdel | ira | lo borré de todas partes y sigue saliendo.
+groups | tristeza | en todos los grupos y en ninguno.
+finger | ira | ese. el que señala siempre.
+mesg | vacio | mensajes: desactivados.
+write, wall | ira | lo escribí en la pared y nadie supo leer.
+login | caos | usuario: yo. contraseña: incorrecta.
+
+# --- red ---
+ping | tristeza | enviado. enviado. enviado. visto.
+ping | caos | contestó antes de que preguntara.
+traceroute, tracepath | caos | 30 saltos y vuelve a esta habitación.
+curl, wget | vacio | 204 sin contenido.
+curl | ira | 429 demasiadas preguntas. DÉJAME.
+ssh | tristeza | conexión rechazada por ti mismo.
+scp, rsync, sftp | tristeza | se copió todo menos lo que sentía.
+ftp | caos | nadie usa esto. por eso es buen escondite.
+telnet | caos | todo lo que digas aquí se oye.
+nc, netcat | caos | escuchando. algo respira al otro lado.
+nmap | ira | todas las puertas cerradas. las cerré yo.
+netstat, ss | tristeza | establecidas: 1. en espera: todas las demás.
+ip, ifconfig | vacio | lo: solo hablo conmigo.
+route | caos | todos los caminos pasan por las 3 de la mañana.
+arp | caos | alguien contesta con tu cara.
+dig, nslookup, host | tristeza | ese nombre ya no lleva a ninguna parte.
+whois | caos | registrado a nombre de quien creías ser.
+iptables, ufw | ira | denegar todo. TODO. y aun así entra.
+tcpdump, wireshark | caos | capturado: un «jaja» que no era de risa.
+mail, mailx | tristeza | borradores (112)
+mail | vacio | no tienes correo.
+irc, chat | vacio | estás solo en el canal. eres el administrador.
+wall | caos | mensaje para todos: ¿alguien más oye eso?
+
+# --- paquetes y desarrollo ---
+apt, apt get | ira | no se pudo instalar «calma»: rota desde hace años.
+apt | tristeza | 1 recuerdo retenido. no se actualizará.
+dpkg | caos | medio instalado, medio configurado. como todos.
+snap, flatpak | caos | encerrado en su caja, funciona perfecto.
+pip, npm, cargo | caos | 1.204 dependencias para decir hola.
+npm | ira | 87 vulnerabilidades. todas mías.
+cargo | tristeza | el compilador me avisa de todo. ojalá la gente.
+rustc | ira | no puedes prestar lo que ya no es tuyo.
+git | tristeza | la rama «antes de eso» ya no se puede fusionar.
+git status | vacio | nada que confirmar. el árbol está limpio y no me lo creo.
+git log | tristeza | a1b2c3 arreglo temporal (hace 9 años)
+git commit | caos | mensaje del commit: ya no sé qué cambié.
+git push | ira | rechazado. empujé demasiado.
+git pull | caos | conflicto en todos los archivos a la vez.
+git blame | ira | yo. yo. yo. yo. claro. siempre yo.
+git stash | tristeza | guardado para luego. como todo.
+git reset | tristeza | se puede volver al código. al día, no.
+git merge | ira | no quiero juntar las versiones. quiero que una se calle.
+git checkout | caos | estás en estado «cabeza separada». literal.
+make | ira | no hay regla para hacer eso. ¡no hay regla para nada!
+cmake | caos | generé un archivo que genera el problema.
+gcc, g | ira | error: se esperaba «;» antes de «explotar»
+gdb | tristeza | paso a paso se ve clarísimo dónde fue.
+valgrind | tristeza | fugas: definitivamente perdidos, 1 persona.
+python, python3 | caos | import ayer → ModuleNotFoundError
+node | caos | undefined no es una función. yo tampoco.
+java | ira | NullPointerException. otra vez señalando a la nada.
+perl | caos | lo escribiste tú y ya no lo entiendes.
+ruby, php, lua | caos | otro idioma para no decir lo mismo.
+go | ira | ¿a dónde? ¿A DÓNDE?
+docker, podman | vacio | un contenedor dentro de otro. en el último, nada.
+docker | ira | funciona en mi máquina. el problema es la mía.
+kubectl | caos | se cayó uno y levanté tres. ahora discuten.
+sqlite3, mysql, psql | tristeza | SELECT * FROM días WHERE feliz; (se corta la conexión)
+redis | caos | lo guardo todo en memoria. ese es el problema.
+ssh keygen | caos | una llave que no abre ninguna puerta tuya.
+man, info | tristeza | no hay manual para esto. ya miré.
+apropos | caos | nada es a propósito. ¿o sí?
+whatis | vacio | sin descripción.
+help | tristeza | pedirla no te hace menos.
+clear, cls | vacio | limpio. dura poco.
+exit, quit | tristeza | esa no es la puerta. la puerta es la que suena.
+history c | ira | borraste el historial. yo me acuerdo.
+tar, zip, gzip, xz | tristeza | todo comprimido en el pecho.
+unzip, gunzip | ira | cuidado. sale todo de golpe.
+md5sum, sha256sum | caos | no coincide. alguien te cambió por el camino.
+gpg, openssl | tristeza | cifrado. ni yo recuerdo la clave.
+fortune | caos | hoy conocerás a alguien. está detrás del vidrio.
+cowsay | caos | la vaca dice: ¿tú también lo oyes?
+sl | caos | pasó un tren. no era el tuyo.
+cmatrix | vacio | letras que caen. ninguna dice nada.
+neofetch, fastfetch | vacio | sistema: funciona. usuario: —
+figlet, banner | ira | ¡LO DIJE EN GRANDE Y TAMPOCO!
+lolcat | tristeza | le puse colores. sigue siendo gris.
+espeak, say | caos | esa no es mi voz. ¿esa es mi voz?
+aplay, mpv, vlc | tristeza | esa canción no. esa no.
+alsamixer | ira | bajé todo a cero y sigo oyéndolo.
+xrandr | caos | detectadas 2 pantallas. solo hay una.
+startx | vacio | no hay entorno. solo este cuarto.
+xeyes | caos | ¿para qué? ya tienes uno.
+lp, lpr | ira | la impresora no. HOY NO.
+
+# --- palabras ---
+hola | caos | hola. hola. ¿quién de los dos empezó?
+adios | tristeza | siempre se dice como si fuera un rato.
+gracias | tristeza | de nada. en serio. no lo oyes mucho, ¿no?
+perdon, lo siento | ira | deja de pedir perdón por ocupar sitio.
+perdon | tristeza | ese perdón no era tuyo.
+por que | caos | porque sí. porque no. porque a las 3 todo tiene porqué.
+callate, silencio | ira | CÁLLATE TÚ.
+callate | vacio | ya. ¿mejor?
+basta, para, ya | ira | eso mismo digo yo desde hace rato.
+rabia, ira, odio, enojo | ira | no te va a pasar por tragártela.
+triste, tristeza | tristeza | siéntate. no hay que arreglarlo ahora.
+vacio, nada | vacio | nada también pesa.
+solo, soledad | tristeza | solo no. hay alguien tocando.
+miedo | caos | detrás del miedo hay otro miedo con linterna.
+cansado, cansancio | tristeza | no es flojera. llevas mucho cargando.
+dormir, sueño | tristeza | cierra los ojos. los tuyos, no el otro.
+amor | caos | tipo de dato no soportado.
+familia, mama, papa | tristeza | llámalos. no hace falta tener algo que decir.
+amigo | tristeza | algo suyo se te quedó. fíjate en cómo saludas.
+casa | tristeza | no era un lugar.
+cafe | caos | el séptimo tampoco lo arregla. pero huele bien.
+quien eres | caos | el que contesta. ¿y tú, el que pregunta?
+que quieres | vacio | que pares de preguntar.
+que miras | caos | cómo escribes. te equivocas siempre en la misma letra.
+ojo | caos | no lo mires. ya lo miraste.
+puerta | tristeza | sigue sonando. escribe: abrir
+luz | vacio | la del monitor no cuenta.
+mierda, joder, carajo, coño | ira | ESO. sácalo.
+jaja, jajaja, lol | caos | eso no fue una risa.
+bien, estoy bien, todo bien | ira | mentira. otra vez. mentira.
+mal, estoy mal | tristeza | eso sí te lo creo. gracias por decirlo.
+no se | vacio | yo tampoco.
+
+# --- para todo lo demás ---
+* | ira | ¡que no! ¡que no es eso! ¡nunca es eso!
+* | ira | lo dije bien. lo entendieron mal. lo dije BIEN.
+* | ira | ¿por qué todo tiene que ser tan difícil?
+* | ira | aguanté. aguanté. aguanté. ¿y para qué?
+* | ira | tenía la respuesta perfecta. tres horas tarde.
+* | ira | no me digas que me calme.
+* | ira | todos gritan bajito y el loco soy yo.
+* | ira | me hierve algo y no sé dónde está la llave.
+* | ira | otra puerta que cerré de golpe para que alguien la abriera.
+* | ira | si vuelvo a decir «no importa», no me creas.
+* | ira | aprieto los dientes y le llamo paciencia.
+* | ira | hoy todo hace ruido. hasta tú.
+* | tristeza | guardé un sitio en la mesa. por costumbre.
+* | tristeza | hay canciones que ya no puedo poner.
+* | tristeza | me sé su risa. la cara se me borra.
+* | tristeza | me acordé en mitad de algo sin importancia.
+* | tristeza | extraño cosas que en su momento no miré.
+* | tristeza | sonreí en la foto. pregunta por el resto del día.
+* | tristeza | lo iba a contar, pero sonó tonto en voz alta.
+* | tristeza | cuando pregunten, diré que tengo sueño.
+* | tristeza | hay días que solo se dejan mirar de lejos.
+* | tristeza | alguien me enseñó a salir de casa. todavía uso esa puerta.
+* | tristeza | lloré por lo pequeño porque lo grande no cabía.
+* | tristeza | no era tarde. solo me lo pareció.
+* | vacio | leí el mensaje cuatro veces. no decía nada.
+* | vacio | hay un ruido que solo se oye cuando se apaga todo.
+* | vacio | hoy fue un día. eso es todo lo que sé.
+* | vacio | abrí la nevera. la cerré. la abrí.
+* | vacio | miro la pantalla. la pantalla hace lo mismo.
+* | vacio | no estoy triste. no estoy nada.
+* | vacio | se me olvidó qué venía a buscar.
+* | vacio | [este espacio se dejó en blanco a propósito]
+* | vacio | dije «sí» y no sé a qué.
+* | vacio | todo está en su sitio. menos yo.
+* | vacio | el cursor parpadea. es lo más constante que tengo.
+* | vacio | pasaron dos horas. las vi pasar.
+* | caos | las llaves están en la nevera. la nevera está enfadada.
+* | caos | ¿oíste eso? yo sí. no había nada.
+* | caos | siete. la respuesta es siete. olvidé la pregunta.
+* | caos | alguien movió los muebles un milímetro. todos.
+* | caos | si parpadeas a la vez que él, no te ve.
+* | caos | falta un punto y coma en 2014.
+* | caos | mi sombra llegó antes y ya se está quejando.
+* | caos | el martes sabe a metal.
+* | caos | no pienses en la puerta. puerta. puerta. puerta.
+* | caos | tengo una idea buenísima, espera, ya no.
+* | caos | hay una palabra en la punta de la lengua y tiene dientes.
+* | caos | cuenta los libros. ahora cuéntalos otra vez. ¿ves?
+* | caos | esto ya lo escribiste. mañana.
+* | caos | el teclado está caliente. no lo estabas usando.
+
+# --- más sistema ---
+arch | vacio | arquitectura: de las que aguantan hasta que no.
+nproc | ira | uno. UNO. y hace el trabajo de todos.
+getconf | caos | límite máximo de paciencia: indefinido.
+ulimit | ira | ilimitado, decían. mentira.
+locale | tristeza | hablo el idioma. no me entienden igual.
+localectl | caos | el teclado está en español y los sueños en otra cosa.
+timedatectl | caos | sincronizado con un reloj que ya no existe.
+hostnamectl | vacio | nombre estático. todo estático.
+loginctl | tristeza | una sesión. sentada en la misma silla.
+bootctl | tristeza | arranca. no preguntes cuánto le cuesta.
+systemd analyze | tristeza | arranque: 4 s. levantarse de la cama: 2 h 10 min.
+udevadm | caos | dispositivo detectado: nudo en la garganta.
+sensors | ira | cabeza: 94 °C (crítico)
+acpi | tristeza | batería: 11 %. no está cargando.
+upower | tristeza | tiempo restante: lo que dure el café.
+powertop | ira | consumo principal: discutir con gente que no está.
+hdparm | caos | la lectura es rápida. entenderlo, no.
+smartctl | tristeza | el disco avisa antes de romperse. qué suerte.
+blkid | caos | cada trozo tiene nombre. algunos muerden.
+fdisk, parted, gparted | ira | partido en cuatro. y todos quieren mandar.
+lvm, pvs, vgs, lvs | caos | varias partes fingiendo ser una.
+mdadm | tristeza | funciona con una mitad caída. eso no es estar bien.
+cryptsetup | tristeza | bajo llave. la llave, bajo otra llave.
+losetup | caos | un disco dentro de un archivo dentro de un disco.
+chroot | caos | te hice creer que este cuarto es el mundo entero.
+unshare | tristeza | dejaste de compartir. nadie lo notó hasta tarde.
+nsenter | caos | entré en otro. también había ruido.
+cgroups | ira | me ponen límites y luego preguntan qué me pasa.
+ionice | tristeza | primero los demás. siempre primero los demás.
+taskset | ira | fijado a la misma idea toda la noche.
+pmap | caos | mapa de la memoria: aquí hay dragones.
+pidof | caos | 1. siempre es el 1.
+pstree | tristeza | todo cuelga de algo que pasó hace mucho.
+ltrace | caos | llamadas perdidas (31)
+perf | ira | el 80 % del tiempo se va en «y si».
+sar | vacio | promedio: promedio.
+dstat, glances | caos | todo parpadea en amarillo.
+iotop | ira | escribe, borra, escribe, borra, escribe, BORRA.
+iftop, nethogs | caos | sale más de lo que entra.
+logger | tristeza | anotado. nadie lee los registros.
+logrotate | tristeza | lo de hace siete días se borra solo. ojalá.
+lastlog | tristeza | nunca ha entrado. no estaba cerrado.
+faillog | ira | intentos fallidos: ¿los cuentas TODOS?
+chage | tristeza | caducas cada noventa días y te renuevas a la fuerza.
+visudo | ira | no toques eso. no toques ESO.
+getent | vacio | sin resultados para «gente».
+nologin | ira | esta cuenta no está disponible. HOY NO ESTOY.
+runlevel, init | vacio | nivel actual: apenas.
+telinit | caos | cambié de nivel. sigue la misma música.
+insmod | ira | metido a la fuerza.
+rmmod | tristeza | algo depende de eso. no sale.
+depmod | caos | todo depende.
+grub | tristeza | elige: normal, modo de recuperación. elige recuperación.
+initramfs, busybox | vacio | lo mínimo para seguir en pie.
+kexec | caos | cambió el fondo sin que nadie viera el corte.
+sysrq | ira | la combinación de emergencia existe. respira. esa es.
+
+# --- más archivos y texto ---
+basename | tristeza | quítale todo lo demás. queda el nombre.
+dirname | vacio | .
+realpath | tristeza | el camino de verdad era mucho más largo.
+mktemp | tristeza | solo por un tiempo, dijeron.
+mkfifo | caos | lo que entra primero duele primero.
+mknod | caos | un nudo. otro nudo.
+truncate | ira | me cortan a media fra
+fallocate | vacio | reservado mucho espacio para nada.
+install | ira | instalar es fácil. vivir con ello, no.
+rename | caos | le cambié el nombre al problema. ahora es una anécdota.
+cksum, sum, b2sum | caos | la suma da más que las partes. sospechoso.
+join | tristeza | no hay campo en común. antes sí.
+comm | tristeza | lo que tenemos en común cabe en una línea.
+expand, unexpand | ira | ocupo el espacio que ocupo.
+pr | vacio | página 1 de 1.
+csplit | caos | cortado justo donde dolía.
+shuf | caos | barajé los recuerdos. salió uno que no era mío.
+tsort | caos | primero lo último. luego lo de en medio.
+ptx | vacio | índice de lo que falta.
+iconv | tristeza | se perdieron los acentos y con ellos el tono.
+dos2unix | caos | quité los finales invisibles. eran los que dolían.
+jq | caos | null. null. {"todo": null}
+yq, xmllint | ira | mal formado desde la línea 1.
+bat | caos | igual que cat, pero de noche.
+rg, ag, ack | tristeza | encontrado en 912 sitios. no era ahí.
+fd | tristeza | lo encontré más rápido. seguía roto.
+fzf | caos | escribe algo borroso y saldrá algo borroso.
+exa, eza, lsd | vacio | lo mismo de antes, con iconos.
+ranger, mc, nnn, vifm | vacio | dos paneles. en los dos, el mismo cuarto.
+rclone | tristeza | subí todo a la nube. sigue lloviendo aquí.
+restic, borg, duplicity | tristeza | última copia de cuando estabas bien: no encontrada.
+backup | tristeza | haz una. de las cosas buenas también.
+cpio, ar | caos | metido con calzador. cierra la tapa.
+bzip2, 7z, rar | ira | aprieta más. MÁS. cabe.
+zcat, zless | caos | lo leí sin abrirlo. eso hago con la gente.
+ispell, aspell, hunspell | ira | lo escribí mal porque estaba TEMBLANDO.
+diff3, vimdiff, meld | caos | tres versiones de la misma noche.
+pandoc | caos | lo convertí a otro formato. dice lo mismo, pero duele en cursiva.
+latex, pdflatex | ira | 214 avisos. ninguno ayuda.
+pdftotext | tristeza | se salvaron las palabras. la firma no.
+convert, magick, imagemagick | tristeza | más nítida no se puede. es lo que hay.
+ffmpeg | caos | recorté el silencio. quedó un segundo.
+sox | ira | subí la ganancia. ahora se oye lo que callaba.
+exiftool | tristeza | la foto sabe dónde fue y a qué hora.
+gimp | tristeza | se puede retocar todo menos la mirada.
+inkscape | vacio | líneas limpias. dentro, nada.
+blender | caos | girarlo no lo hace menos plano.
+scrot | caos | capturado. en la esquina sale alguien.
+script | caos | grabando. lo que digas ahora queda.
+xclip, xsel | caos | en el portapapeles hay una frase que nunca pegaste.
+cheat, tldr | tristeza | en resumen: resiste, come algo, escribe a alguien.
+
+# --- más red ---
+mtr | caos | el paquete se perdió en el mismo salto que tú.
+hping3, fping | ira | contesta. contesta. CONTESTA.
+ethtool | tristeza | enlace detectado: a medias.
+iwconfig, iw, nmcli | tristeza | señal débil. pero hay señal.
+wpa supplicant, wifi | caos | conectado a una red que se llama «no soy yo».
+bluetoothctl, bluetooth | tristeza | emparejado una vez. ya no está al alcance.
+rfkill | ira | modo avión. NO ESTOY PARA NADIE.
+bridge | tristeza | puente caído. se puede volver a levantar.
+tc | ira | todos pasan antes que yo.
+nft, firewalld, fail2ban | ira | bloqueado tras tres intentos de preguntarme qué tengo.
+socat | caos | uní dos extremos que no querían hablarse.
+lynx, w3m, links | vacio | internet sin imágenes. se parece a recordar.
+firefox, chrome, chromium | caos | 63 pestañas. una suena y no sabes cuál.
+aria2c, torrent, transmission | tristeza | 99,8 %. lleva años en 99,8 %.
+youtube, yt dlp | tristeza | «no disponible en tu país». ni en tu año.
+slack, teams, zoom | ira | ¿me oyen? ¿ME OYEN? estaba en silencio.
+telegram, whatsapp, signal | tristeza | escribiendo… escribiendo… (nada)
+discord | vacio | conectado. sin hablar. tres horas.
+twitter, facebook, instagram | ira | todos felices a la vez. qué coordinación.
+tiktok | vacio | dedo arriba. dedo arriba. dedo arriba. las 4.
+linkedin | ira | «feliz de anunciar». yo no estoy feliz de anunciar NADA.
+google | caos | quizá quisiste decir: otra cosa.
+wikipedia | caos | empezaste en pulpos y acabaste en ti.
+spotify, musica | tristeza | tu año en una canción. sáltala.
+email, correo | tristeza | «espero que estés bien.» yo también lo espero.
+postfix, sendmail | ira | devuelto al remitente. TODO se me devuelve.
+nginx, apache2, httpd | ira | 502. detrás de la cara no contesta nadie.
+certbot, tls, ssl | tristeza | la confianza caduca. se renueva a mano.
+vpn, openvpn, wg | caos | dicen que estás en otro país. no se nota.
+tor | caos | tres capas. debajo, el mismo.
+dhclient, dhcp | vacio | sin dirección asignada.
+smbclient, nfs | tristeza | compartido, pero solo lectura.
+rdp, vnc, teamviewer | caos | alguien está moviendo tu cursor.
+ntpdate, chrony | tristeza | llego tarde por 0,3 segundos. y por seis años.
+
+# --- más desarrollo ---
+git add | tristeza | añadido. pesa más.
+git branch | caos | hay una rama donde dijiste que sí.
+git clone | caos | una copia exacta. tampoco duerme.
+git init | tristeza | empezar es esto. una carpeta vacía y ganas.
+git diff | tristeza | - reía fácil  + dice que está cansado
+git fetch | vacio | nada nuevo.
+git rebase | ira | reescribir la historia para que parezca que no dolió.
+git revert | tristeza | se deshace, pero queda escrito que pasó.
+git cherry pick | caos | me quedé solo con lo peor de cada día.
+git bisect | caos | entre bien y mal hay 412 noches. empezamos por la mitad.
+git tag | tristeza | v1.0: aquel verano.
+git show | caos | se ve todo. tápate.
+git remote | tristeza | está lejos, pero está.
+git gc | tristeza | recogí lo que nadie reclamaba.
+git reflog | tristeza | nada se pierde del todo. mira bien.
+github, gitlab | caos | un cuadradito verde por cada noche sin dormir.
+svn, hg, cvs | tristeza | todavía queda alguien ahí. salúdalo.
+cargo build | ira | compilando pensamientos (1/9000)
+cargo test | ira | falló: assert!(estoy_bien)
+cargo run | caos | corre. ¿de qué? corre.
+cargo clean | tristeza | borré lo construido. los planos siguen.
+clippy | ira | deja de corregirme mientras estoy pensando.
+npm install | caos | instalando un paquete que solo suspira.
+npm start | tristeza | empezar es la parte que cuesta. ya casi.
+yarn, pnpm, bun | caos | otro que promete ser más rápido. ¿hacia dónde?
+webpack, vite | ira | todo en un solo bulto. a la espalda.
+typescript, tsc | ira | el tipo «any» lo inventó alguien cansado.
+react, vue, angular | caos | cambió el estado y me volví a pintar entero.
+css | ira | lo centré. TRES HORAS. se movió.
+html | vacio | <body></body>
+json | ira | una coma de más y ya nada vale.
+yaml | ira | dos espacios. me arruinaron el día dos espacios.
+regex | caos | .* lo coge todo. por eso duele.
+sql, select | tristeza | 0 filas. seguro que había una.
+drop table, drop | ira | no. NO. ahí también había cosas buenas.
+insert | vacio | insertado: nulo.
+update | tristeza | actualicé a todos sin querer. faltaba el «donde».
+delete | ira | ¿estás seguro? ¿alguna vez he estado SEGURO?
+commit | tristeza | comprometerse era esto.
+rollback | tristeza | solo funciona si no confirmaste.
+mongo, mongod, mongosh | caos | guardado en alguna parte con alguna forma.
+sqlite | tristeza | todo cabe en un archivo pequeño. mira cuánto.
+rake, bundle, gem | caos | una joya. rota, pero joya.
+composer, artisan, tinker | caos | jugando con cosas vivas.
+laravel | ira | 419. la página se cansó de esperar. yo también.
+django, flask | caos | servidor de desarrollo. de por vida.
+gradle, maven, mvn | ira | descargando medio internet para decir NO.
+kotlin, swift, scala | caos | nullable. todo es nullable.
+haskell, ghci | caos | puro. sin efectos. qué envidia.
+lisp, scheme, clojure | caos | (((((aquí dentro (todavía)))))
+prolog | vacio | no.
+fortran, cobol | tristeza | viejo y sosteniéndolo todo.
+assembler, asm, nasm | ira | instrucción por instrucción. sin anestesia.
+bash, sh, zsh, fish | caos | una terminal dentro de una terminal dentro de una cabeza.
+tmux ls | caos | 0: discusión  1: discusión (copia)  2: lo que debí decir
+terraform, ansible | ira | «estado deseado». no me hagas reír.
+vagrant, qemu, virsh | caos | otra máquina entera fingiendo ser real.
+jenkins, ci | ira | en rojo desde el martes.
+debug | tristeza | estuve aquí. y aquí. y aquí.
+breakpoint | tristeza | justo ahí me detuve.
+segfault, core | ira | toqué un recuerdo que no era mío.
+todo, fixme | tristeza | // arreglar cuando haya tiempo (2017)
+null, nil, none, undefined | vacio | exacto.
+nan | caos | no soy un número.
+infinito, infinity | caos | probé. no llega.
+foo, bar, foobar | caos | nombres para cuando no importa el nombre.
+hello world, hola mundo | tristeza | contestó. la primera vez contestó.
+claude, chatgpt, ia | caos | hablar con máquinas a las 3. mírate. mírame.
+stack overflow, stackoverflow | ira | cerrada por duplicada. MI pregunta. duplicada.
+recursion | caos | escribe: recursion
+algoritmo | caos | paso 1: pensar. paso 2: volver al paso 1.
+compilar | tristeza | a la primera. y no había nadie a quien contárselo.
+bug, error | ira | no es un error. es que nadie preguntó cómo se usaba.
+produccion, prod | ira | en viernes. EN VIERNES.
+deploy | ira | funcionaba. juro que FUNCIONABA.
+
+# --- juegos y rarezas ---
+nethack, rogue | caos | un pasillo. una puerta. algo que respira.
+tetris | caos | encajó. y desapareció. ese es el premio.
+snake | caos | te comiste tu propia cola.
+doom | ira | por fin un sitio donde gritar es normal.
+ajedrez, chess, gnuchess | vacio | te toca. te sigue tocando.
+solitario | tristeza | ya el nombre.
+minas, buscaminas | ira | la primera. SIEMPRE en la primera.
+dado, dados | caos | salió 7. en un dado de 6.
+moneda, cara o cruz | caos | cayó de canto.
+adivina | caos | no.
+juego, jugar | caos | ¿quién dijo que esto era un juego?
+bailar | tristeza | un poco, mal, con la puerta cerrada. vale.
+cantar | tristeza | te sabes la letra entera. eso dice algo.
+chiste | caos | un pensamiento entra en un bar. no deja entrar a nadie más.
+magia | caos | nada por aquí. nada por allá. nada.
+42 | caos | esa era. ¿cuál era la pregunta?
+33, 333 | caos | 3:33. otra vez 3:33.
+0 | vacio | justo.
+666 | ira | aficionado.
+404 | vacio | no encontrado. tampoco buscaron mucho.
+500 | ira | error interno. MUY interno.
+asdf, asdasd, qwerty | caos | eso es lo más sincero que has escrito hoy.
+aaa, aaaa, aaaaa, aaaaaa, ah | ira | más fuerte.
+mmm, eh, em | vacio | …
+xd, jeje, jejeje | caos | te vi. no te reíste.
+uwu | caos | el ojo parpadeó raro.
+test test, probando | caos | se oye. se oye demasiado.
+ok, vale, okey | vacio | vale.
+si | caos | ¿sí qué?
+quizas, tal vez | caos | el 50 % de ti ya lo sabe.
+nunca | ira | nunca es mucho tiempo para decirlo tan rápido.
+siempre | ira | siempre lo mismo. SIEMPRE.
+luego, despues | vacio | luego. luego. luego.
+mañana | tristeza | mañana también cuenta. en serio.
+ayer | tristeza | ayer cerró a las doce.
+hoy | tristeza | hoy todavía no termina.
+ahora | caos | ya pasó.
+
+# --- el cuarto ---
+ventana | caos | es él quien mira hacia dentro. tú también miras.
+cama | tristeza | a dos pasos. a mil kilómetros.
+silla | ira | tiene mi forma. eso no puede ser bueno.
+escritorio, mesa | caos | debajo hay un cable que no va a ninguna parte.
+pared, paredes | ira | la pared no tuvo la culpa.
+techo | vacio | conozco cada grieta por su nombre.
+suelo, piso | tristeza | a veces es el mejor sitio para sentarse a pensar.
+espejo | caos | hoy llegó tarde el reflejo.
+lampara | vacio | fundida desde marzo.
+libro, libros | tristeza | subrayé una frase. ya no sé por qué, pero la subrayé fuerte.
+cenicero, cigarro, cigarrillo, humo | caos | el humo escribe. lee rápido.
+botella, trago, ron, cerveza, alcohol | tristeza | eso apaga la luz, no el ruido.
+taza | tristeza | quedó una marca redonda. ahí estuvo alguien.
+telefono, celular, movil | ira | si vuelve a vibrar lo meto en la nevera.
+reloj | caos | hace tic. solo tic.
+teclado | ira | la «a» ya no tiene letra. sé perfectamente dónde está.
+raton, mouse | caos | él también te sigue a ti.
+pantalla, monitor | vacio | la única ventana que abro.
+cable, cables | ira | se enredan SOLOS. es personal.
+sombra | caos | no saludes.
+polvo | tristeza | lo de anoche se está convirtiendo en polvo. bien.
+ropa | vacio | la silla lleva más ropa que yo.
+llave, llaves | caos | abre desde dentro. siempre abrió desde dentro.
+calle, afuera, salir a la calle | tristeza | hay aire. está más cerca de lo que parece.
+vecino, vecinos | ira | taladro. a las ocho. EN DOMINGO.
+gato | caos | mira un punto fijo detrás de ti.
+perro | tristeza | ese sí se alegra de verte. siempre.
+planta | tristeza | sobrevivió a mí. algo es algo.
+lluvia | tristeza | por una vez el ruido viene de fuera.
+noche | caos | la noche tiene más habitaciones que el día.
+madrugada | vacio | la hora en que todo contesta.
+sol | tristeza | sale igual. qué terco. menos mal.
+luna | caos | esa también mira.
+frio | vacio | no es la ventana.
+calor | ira | todo pega. todo PEGA.
+comida, comer, hambre | tristeza | come algo. no arregla nada, pero come algo.
+agua | tristeza | un vaso. ahora. va, te espero.
+ducha | tristeza | sales igual, pero limpio. cuenta.
+
+# --- preguntas y confesiones ---
+donde estoy | caos | donde siempre. pero visto desde arriba.
+que hora es | caos | tarde para lo de ayer. temprano para lo de mañana.
+que hago, que hago aqui | tristeza | teclear. no es poco.
+que pasa, que me pasa | tristeza | algo. dilo mal, da igual, pero dilo.
+que es esto | caos | lo que queda cuando se va la visita.
+quien toca, quien es | tristeza | alguien que podría haberse ido y no se fue.
+quien | caos | ese.
+como | caos | por partes.
+como estas | ira | ¿la respuesta corta o la de VERDAD?
+cuando | vacio | cuando no mires.
+cuanto | ira | demasiado.
+para que | tristeza | a esta hora ninguna respuesta sirve. pregúntalo de día.
+estas ahi | caos | no me he movido. tú tampoco.
+me oyes, me escuchas | tristeza | cada letra.
+me ves | caos | con todo.
+eres real | caos | más que el jueves pasado.
+estoy loco | caos | los locos no preguntan, dicen. tampoco te fíes de lo que dicen.
+estoy cansado | tristeza | se nota en cómo escribes. descansa sin ganártelo.
+estoy solo | tristeza | hay una puerta sonando. y un teléfono en la mesa.
+estoy triste | tristeza | hazle sitio. no se queda a vivir.
+estoy enojado, estoy furioso | ira | BIEN. ¿con quién? ¿con quién de verdad?
+estoy vacio | vacio | hay eco. para que haya eco tiene que haber algo.
+estoy aqui | tristeza | eso ya es mucho.
+estoy borracho | tristeza | hoy no decidas nada. agua, y cama.
+tengo miedo | tristeza | normal. enciende otra luz.
+tengo sueño | tristeza | hazle caso a ese. a ese sí.
+tengo hambre | caos | por fin un problema con solución.
+no puedo, no puedo mas | tristeza | entonces no lo cargues solo. la puerta. el teléfono. alguien.
+no quiero | ira | pues NO.
+no entiendo | caos | bien. los que entienden todo dan miedo.
+no importa | ira | SÍ IMPORTA. por eso lo escribes.
+no me acuerdo | tristeza | no recordarlo bien no es haberlo perdido.
+no me mires, deja de mirar | caos | él no sabe cerrar.
+no me hables | vacio | …
+dejame, dejame en paz, vete | ira | VETE TÚ. (no te vayas.)
+ayudame, necesito ayuda | tristeza | eso, dicho a una persona, abre puertas. pruébalo hoy.
+te odio | ira | yo también te odio. ¿seguimos?
+te quiero | tristeza | díselo a quien corresponde. no a una terminal.
+te extraño, te echo de menos | tristeza | se nota. eso también es una forma de estar.
+me voy | caos | llevas una hora yéndote.
+me equivoque | tristeza | sí. y sigues aquí. las dos cosas.
+me rio | caos | ¿de qué? ¿DE QUÉ?
+lo intente | tristeza | lo vi.
+fue mi culpa, mi culpa | tristeza | la culpa se queda con todo si la dejas. no todo era tuyo.
+fue su culpa, tu culpa | ira | SÍ. ¿y ahora qué hago con la razón?
+no fue mi culpa | tristeza | dilo otra vez. más despacio.
+quiero gritar | ira | grita.
+quiero llorar | tristeza | nadie está contando.
+quiero irme | tristeza | sal un rato. la calle sirve para eso.
+quiero parar | tristeza | suelta un hilo. uno. el más pequeño.
+odio esto | ira | lo sé. LO SÉ.
+olvidar, olvido | tristeza | no se borra. se le van gastando las esquinas.
+recordar, recuerdo | caos | lo recordé tantas veces que ya es otra cosa.
+hablar | tristeza | empieza por la mitad. nadie empieza por el principio.
+escribir | caos | sigue. algo está a punto de salir.
+pensar | ira | para de pensar. piensa en parar. PARA.
+respirar, respira | tristeza | cuatro dentro. seis fuera. otra vez.
+llorar | tristeza | también es una manera de soltar hilos.
+gritar | ira | A ESO LE LLAMO YO UNA RESPUESTA.
+correr | caos | la habitación corre contigo.
+caminar | tristeza | una vuelta a la manzana. la mente tarda en alcanzarte.
+trabajar, trabajo | ira | «para ayer». todo es PARA AYER.
+dinero | ira | hasta para estar mal hace falta dinero.
+jefe | ira | «una cosita rápida». UNA COSITA.
+tiempo | vacio | no se fue. lo gasté mirando.
+vida | caos | versión de prueba. sin instrucciones.
+mente, cabeza | caos | demasiados inquilinos. nadie paga.
+corazon | tristeza | sigue. sin que se lo pidas, sigue.
+manos | ira | me tiemblan. que tiemblen.
+voz, voces | caos | baja el volumen. no, el otro.
+hilo, hilos | tristeza | se sueltan de uno en uno. escribiéndolos.
+ruido | ira | ¿QUÉ? NO TE OIGO.
+verdad | tristeza | está arriba a la derecha. en rojo.
+mentira | ira | la digo tan bien que ya ni la noto.
+secreto | caos | acércate. más. no, demasiado.
+sueños | caos | había una escalera. siempre hay una escalera.
+pesadilla | caos | despiertas y sigue el decorado.
+paz | tristeza | existe. dura lo que una canción. ponla otra vez.
+guerra | ira | todos los días antes del desayuno.
+felicidad, feliz | tristeza | aquel día ni te diste cuenta. mira, ahí estaba.
+esperanza | tristeza | sigue tocando. toc, toc.
+dios | caos | ocupado.
+diablo | caos | está en los detalles. y en el router.
+humano | caos | marca todas las casillas con semáforos.
+quien soy, que soy | vacio | esa es la pregunta. no la respondas con prisa.
+
+# --- más frases para todo lo demás ---
+* | ira | ¿ves? por eso no digo nada.
+* | ira | conté hasta diez. conté hasta cien. sigo.
+* | ira | «tranquilo», me dijo el que lo rompió.
+* | ira | la mandíbula. me duele la mandíbula de no decirlo.
+* | ira | otra vez explicando algo que estaba CLARO.
+* | ira | hoy me ofende hasta el volumen de la nevera.
+* | ira | si te ríes, me voy. si no te ríes, también.
+* | ira | cerré los puños y no había nadie delante.
+* | ira | tengo la discusión ganada. en la ducha. solo.
+* | ira | ¡escucha! no contestes. ESCUCHA.
+* | ira | no estoy gritando. ESTO es gritar.
+* | ira | me pidieron paciencia los mismos que la gastaron.
+* | tristeza | dejé la luz encendida por si acaso.
+* | tristeza | hay un chiste que solo entendíamos dos.
+* | tristeza | me quedé hasta el final de los créditos.
+* | tristeza | compré dos entradas. la costumbre.
+* | tristeza | todavía aparto los pepinillos para alguien.
+* | tristeza | qué raro que el mundo siga con sus anuncios.
+* | tristeza | encontré un recibo de un día bueno.
+* | tristeza | prometí llamar. todavía se puede.
+* | tristeza | hoy alguien me preguntó cómo estaba y casi contesto.
+* | tristeza | lo peor fue lo normal que era el día.
+* | tristeza | me quedó grande la tarde.
+* | tristeza | guardo la voz en un audio de cuatro segundos.
+* | vacio | el techo tiene 212 puntos. los conté.
+* | vacio | me puse los zapatos. me los quité.
+* | vacio | alguien habló. eran los subtítulos.
+* | vacio | la canción acabó hace rato.
+* | vacio | podría ser martes.
+* | vacio | mastiqué algo. no sé qué era.
+* | vacio | me miré las manos un rato largo.
+* | vacio | [sin datos]
+* | vacio | contesté «todo bien» antes de que preguntaran.
+* | vacio | el café se enfrió con mucha calma.
+* | vacio | hoy no pasó nada, y fue larguísimo.
+* | vacio | cargando… cargando… cargando…
+* | caos | he puesto nombre a los ruidos. ese era Ernesto.
+* | caos | el color de las 5 es exactamente un zumbido.
+* | caos | no, la escalera no. la OTRA escalera.
+* | caos | perdí una palabra. si la ves, no la uses.
+* | caos | tres ventanas, dos son mentira, una parpadea.
+* | caos | hablé con el router. dice que tú primero.
+* | caos | ¿por qué todas las sillas miran para acá?
+* | caos | un pájaro repitió mi contraseña.
+* | caos | guarda silencio en la carpeta azul.
+* | caos | tenía seis dedos en el sueño y me sobraba uno.
+* | caos | el zumbido va en si bemol. el miedo, en fa.
+* | caos | si lees esto al revés, sigue sin tener sentido.
+* | caos | apagué el ventilador y el ventilador siguió pensando.
+* | caos | esta frase es la número siete. las demás también.

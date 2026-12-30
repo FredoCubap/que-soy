@@ -4,7 +4,7 @@ use ratatui::{buffer::Buffer, layout::Rect, style::Color};
 
 use crate::{
     app::{App, Pose},
-    eye, glitch,
+    eye, glitch, shell,
     view::{Art, BRIGHT, GRAY, SCREEN, Size, WARM, dim, put, put_str},
 };
 
@@ -57,9 +57,16 @@ pub fn clear_area(area: Rect, app: &App) -> Option<Rect> {
     eye::clear_area(&fit(&SCENE, area), app)
 }
 
+/// Una celda de la escena a partir de sus coordenadas en el SVG, sin redondear.
+pub fn point(area: Rect, (x, y): (f32, f32)) -> (f32, f32) {
+    fit(&SCENE, area).point(x, y)
+}
+
 pub fn looming_eye(buf: &mut Buffer, area: Rect, app: &App) {
+    // La terminal lateral le quita sitio.
     let ground = Rect {
         height: area.height - TEXT_ROWS,
+        width: area.width - shell::panel(area, app).width,
         ..area
     };
     eye::draw_looming(buf, &fit(&SCENE, area), ground, app);

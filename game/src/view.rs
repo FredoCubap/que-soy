@@ -12,6 +12,7 @@ use crate::{
     app::{App, Scene},
     glitch, night,
     script::THOUGHTS,
+    shell,
 };
 
 pub const MIN_WIDTH: u16 = 80;
@@ -56,7 +57,9 @@ pub fn draw(frame: &mut Frame, app: &App) {
         // Nada de texto mientras se gira: solo el silencio.
         Scene::Turning { .. } => {
             night::draw(buf, area, app);
+            shell::draw_threads(buf, area, app);
             night::looming_eye(buf, area, app);
+            shell::draw(buf, area, app);
         }
         Scene::Opening { .. } => opening(buf, area, app),
         Scene::Street => street(buf, area, area, app),
@@ -156,6 +159,7 @@ fn room(buf: &mut Buffer, area: Rect, app: &App) {
         .collect();
     thoughts(buf, reach, app, level);
     glitch::corrupt(buf, reach, level, app.now, app.soft);
+    shell::draw_threads(buf, area, app);
     for (at, cell) in clear {
         buf[at] = cell;
     }
@@ -176,6 +180,7 @@ fn room(buf: &mut Buffer, area: Rect, app: &App) {
         put_str(buf, x, door.y.saturating_sub(1), knock, WARM);
         night::door_light(buf, area, WARM);
     }
+    shell::draw(buf, area, app);
     put_str(buf, 0, ground + 1, &options(app), BRIGHT);
 }
 
@@ -191,6 +196,13 @@ fn message(app: &App) -> String {
 }
 
 fn options(app: &App) -> String {
+    if app.shell.open {
+        let what = match app.exchange() {
+            Some(_) => "Escribe 1, 2 o la frase, y pulsa Enter",
+            None => "Escribe y pulsa Enter",
+        };
+        return format!(" {what}   ·   «abrir» abre la puerta ");
+    }
     let mut text = " [A] Abrir la puerta ".to_string();
     if let Some(exchange) = app.exchange() {
         text += &format!("  [S] {} ", exchange.hide);
@@ -206,7 +218,7 @@ fn thoughts(buf: &mut Buffer, area: Rect, app: &App, level: u8) {
     let count = if app.soft {
         base.div_ceil(2)
     } else {
-        base + app.kept.min(3) * usize::from(base > 0)
+        base + app.kept.len().min(3) * usize::from(base > 0)
     };
     // En ventanas grandes caben más pensamientos sin que se sienta vacío.
     let count = count * (area.area() as usize / 1360).clamp(1, 3);
@@ -335,7 +347,12 @@ fn footer(buf: &mut Buffer, area: Rect, app: &App) {
     let noise = app
         .forced_glitch
         .map_or("auto".to_string(), |level| level.to_string());
-    let text = format!(" 0-3 probar ruido: {noise}   G suave: {soft}   R reiniciar   Q salir");
+    let mut text = format!(
+        " 0-3 probar ruido: {noise}   G suave: {soft}   R reiniciar   Q salir   Tab terminal"
+    );
+    if app.shell.open {
+        text = " Tab vuelve a la conversación   Ctrl+C sale".to_string();
+    }
     let line = Rect::new(0, area.bottom() - 1, area.width, 1);
     Clear.render(line, buf);
     put_str(buf, 0, line.y, &text, Color::Rgb(100, 100, 100));
@@ -445,6 +462,33 @@ mod tests {
         let after = screen(&app, 151, 34);
         let picture = |t: &str| t.lines().take(31).map(str::to_owned).collect::<Vec<_>>();
         assert_eq!(picture(&before), picture(&after));
+    }
+
+    #[test]
+    fn the_shell_shows_every_kept_phrase_at_any_size() {
+        for (w, h) in [(80, 24), (151, 34), (300, 60)] {
+            let mut app = App::in_room();
+            app.apply(Action::ToggleShell);
+            while app.exchange().is_some() {
+                app.apply(Action::Hide);
+            }
+            "a".repeat(200)
+                .chars()
+                .for_each(|c| app.apply(Action::Type(c)));
+            for second in 1..20 {
+                app.tick(Duration::from_secs(second));
+                let text = screen(&app, w, h);
+                for exchange in CONVERSATION.iter() {
+                    assert!(text.contains(exchange.speak), "{w}x{h}: {}", exchange.speak);
+                }
+            }
+            app.apply(Action::ToggleShell);
+            app.apply(Action::OpenDoor);
+            for step in 0..60 {
+                app.tick(app.now + Duration::from_millis(33) * step);
+                screen(&app, w, h);
+            }
+        }
     }
 
     #[test]
