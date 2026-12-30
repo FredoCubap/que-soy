@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256">
+  <rect width="640" height="256" fill="#000"/>
+  <path d="M0 224H640V256H0Z" fill="#1c1c1c"/>
+  <!-- estante con libros -->
+  <rect x="16" y="72" width="72" height="152" fill="#0c0c0c" stroke="#888" stroke-width="4"/>
+  <path d="M16 122H88M16 172H88" stroke="#888" stroke-width="4"/>
+  <path d="M28 84V120M38 90V120M48 84V120M66 88V120M28 136V170M52 132V170M62 138V170M74 132V170M36 186V222M46 190V222M70 184V222" stroke="#666" stroke-width="5"/>
+  <!-- escritorio -->
+  <rect x="112" y="160" width="176" height="10" fill="#999"/>
+  <path d="M122 170V224M278 170V224" stroke="#888" stroke-width="5"/>
+  <!-- monitor -->
+  <rect x="144" y="72" width="104" height="66" fill="#ddd" stroke="#fff" stroke-width="4"/>
+  <rect x="154" y="82" width="84" height="46" fill="#333"/>
+  <path d="M196 138V160M170 157H222" stroke="#aaa" stroke-width="6"/>
+  <!-- taza -->
+  <rect x="258" y="144" width="14" height="16" fill="#bbb"/>
+  <!-- botella y cenicero, los mismos del inicio -->
+  <path d="M125 124H131V136L136 142V160H120V142L125 136Z" fill="#999"/>
+  <path d="M226 152H252L248 160H230Z" fill="#bbb"/>
+  <!-- silla -->
+  <path d="M304 136V188H344M308 188V224M342 188V224" stroke="#777" stroke-width="5" fill="none"/>
+  <!-- ventana -->
+  <rect x="296" y="28" width="88" height="72" fill="#101010" stroke="#777" stroke-width="3"/>
+  <path d="M340 28V100M296 64H384" stroke="#666" stroke-width="3"/>
+  <!-- cama -->
+  <path d="M376 148V224M508 176V224" stroke="#888" stroke-width="5"/>
+  <rect x="378" y="184" width="130" height="22" fill="#4a4a4a" stroke="#999" stroke-width="3"/>
+  <rect x="384" y="168" width="36" height="16" fill="#aaa"/>
+  <!-- puerta -->
+  <rect x="536" y="56" width="72" height="168" fill="#2c2c2c" stroke="#bbb" stroke-width="4"/>
+  <circle cx="594" cy="144" r="5" fill="#fff"/>
+</svg>

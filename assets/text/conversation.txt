@@ -1,0 +1,10 @@
+# Mensajes que llegan a la pantalla. Uno por línea:
+#   lo que te escriben | lo que contestas callándote | lo que contestas de verdad
+# Las dos respuestas juntas no deben pasar de 48 caracteres.
+
+¿Estás despierto? | Sí, todo bien | Sí, no puedo dormir
+¿Seguro? Te leo raro. | No pasa nada | Tengo la cabeza a mil
+Ayer no contestaste. | Estaba ocupado | No supe qué decir
+¿Te enojaste conmigo? | No, para nada | Un poco, sí
+Siempre dices lo mismo. | Es que no pasa nada | Es lo más fácil
+¿Quieres que hablemos? | Mañana | Sí, quédate un rato

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 576">
+  <rect width="1280" height="576" fill="#000"/>
+  <!-- estantes con libros -->
+  <path d="M0 66L388 98M0 252H226M392 0V146" stroke="#888" stroke-width="7"/>
+  <path d="M20 0V60M44 0V62M70 0V64M100 0V68M126 0V68M146 0L178 72M300 14V86M324 18V88M350 24V90" stroke="#555" stroke-width="10"/>
+  <path d="M18 128V246M44 108V246M72 128V246M104 120V246M134 124V246M160 138V246M184 148V246" stroke="#555" stroke-width="12"/>
+  <!-- ventana -->
+  <path d="M570 0V312H800M690 0V312M570 26H800M570 150H800" stroke="#777" stroke-width="7" fill="none"/>
+  <!-- escritorio -->
+  <path d="M0 486L560 400H740V462L150 560L0 520Z" fill="#242424"/>
+  <path d="M0 520L150 562L740 464" stroke="#aaa" stroke-width="7" fill="none"/>
+  <!-- monitor -->
+  <path d="M340 400H440L452 438H328Z" fill="#777"/>
+  <path d="M230 142L530 156L542 356L246 416Z" fill="#ccc" stroke="#fff" stroke-width="6"/>
+  <path d="M246 160L518 172L528 330L260 376Z" fill="#000"/>
+  <!-- libros apilados -->
+  <path d="M28 392H176V420H28ZM10 424H184V454H10ZM4 458H180V490H4Z" fill="#3a3a3a" stroke="#999" stroke-width="4"/>
+  <!-- botella -->
+  <path d="M205 318H224V362L242 386V488H188V386L205 362Z" fill="#333" stroke="#ddd" stroke-width="5"/>
+  <rect x="192" y="410" width="46" height="46" fill="#999"/>
+  <!-- cenicero -->
+  <path d="M244 470H358L340 508H262Z" fill="#555" stroke="#ccc" stroke-width="5"/>
+  <path d="M268 452L304 472" stroke="#fff" stroke-width="8"/>
+  <!-- puerta -->
+  <rect x="1080" y="24" width="160" height="506" fill="#1c1c1c" stroke="#aaa" stroke-width="8"/>
+  <path d="M1112 60H1208V240H1112ZM1112 330H1208V490H1112Z" fill="none" stroke="#666" stroke-width="5"/>
+  <circle cx="1098" cy="290" r="10" fill="#fff"/>
+</svg>

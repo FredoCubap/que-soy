@@ -1,0 +1,18 @@
+# Pensamientos que cruzan la pantalla. Uno por línea: nivel | texto
+# El nivel (1 a 3) dice desde cuánto ruido aparece:
+#   1 = bien, pensando mucho    2 = la cosa se tuerce    3 = sin control
+# Las líneas con # no se muestran. Mejor cortos: hasta unos 40 caracteres.
+
+1 | ¿cerré bien la llave?
+1 | mañana lo termino
+1 | falta un punto y coma
+1 | tengo que contestar ese mensaje
+1 | ¿qué hora es?
+1 | esa canción otra vez
+2 | ¿qué quiso decir con eso?
+2 | no era para tanto
+2 | debí decir otra cosa
+2 | ¿apagué la cocina?
+3 | ¿quién habló?
+3 | cállate cállate cállate
+3 | eso no estaba ahí
