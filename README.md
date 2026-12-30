@@ -20,12 +20,15 @@ Necesita una terminal de 80x24 o más.
 | `R` | Reiniciar |
 | `Q` / `Esc` | Salir |
 
+El ojo sigue al mouse. Para seleccionar texto en la terminal mientras se juega, mantén `Shift`.
+
 ## Textos
 
 Se editan en `assets/text`, y cada archivo explica su formato arriba:
 
 - `thoughts.txt`: pensamientos que cruzan la pantalla, con el nivel de ruido desde el que aparecen.
 - `conversation.txt`: mensajes que llegan y las dos formas de contestarlos.
+- `terminal.txt`: lo que alguien teclea bajo el ojo, y en qué se tuerce. No se ejecuta nada.
 
 `cargo test` avisa si una línea está mal escrita.
 

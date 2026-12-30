@@ -54,7 +54,10 @@ pub fn draw(frame: &mut Frame, app: &App) {
         }
         Scene::Room => room(buf, area, app),
         // Nada de texto mientras se gira: solo el silencio.
-        Scene::Turning { .. } => night::draw(buf, area, app),
+        Scene::Turning { .. } => {
+            night::draw(buf, area, app);
+            night::looming_eye(buf, area, app);
+        }
         Scene::Opening { .. } => opening(buf, area, app),
         Scene::Street => street(buf, area, area, app),
     }
@@ -104,6 +107,14 @@ impl Art {
         Rect::new(left, top, right - left + 1, bottom - top + 1)
     }
 
+    /// Como `cell`, pero sin redondear.
+    pub fn point(&self, x: f32, y: f32) -> (f32, f32) {
+        (
+            self.left as f32 + x / self.svg.0 * self.width as f32,
+            self.top as f32 + y / self.svg.1 * self.height as f32,
+        )
+    }
+
     pub fn width(&self) -> u16 {
         self.width
     }
@@ -137,8 +148,18 @@ fn room(buf: &mut Buffer, area: Rect, app: &App) {
     // En el nivel 3 los pensamientos y el ruido también invaden la zona del texto.
     let height = if level >= 3 { area.height - 1 } else { ground };
     let reach = Rect { height, ..area };
+    // Con el ojo abierto, la ventana es lo único nítido en medio del ruido.
+    let clear: Vec<_> = night::clear_area(area, app)
+        .into_iter()
+        .flat_map(|window| window.intersection(area).positions())
+        .map(|at| (at, buf[at].clone()))
+        .collect();
     thoughts(buf, reach, app, level);
     glitch::corrupt(buf, reach, level, app.now, app.soft);
+    for (at, cell) in clear {
+        buf[at] = cell;
+    }
+    night::looming_eye(buf, area, app);
 
     put_str(buf, 0, ground, &format!(" {:<60}", message(app)), BRIGHT);
     // La historia también se ensucia, pero vuelve a estar limpia la mitad del tiempo.
@@ -320,6 +341,17 @@ fn footer(buf: &mut Buffer, area: Rect, app: &App) {
     put_str(buf, 0, line.y, &text, Color::Rgb(100, 100, 100));
 }
 
+pub fn dim(color: Color, level: f32) -> Color {
+    let level = level.clamp(0.0, 1.0);
+    match color {
+        Color::Rgb(r, g, b) => {
+            let scale = |c: u8| (c as f32 * level) as u8;
+            Color::Rgb(scale(r), scale(g), scale(b))
+        }
+        other => other,
+    }
+}
+
 pub fn put(buf: &mut Buffer, x: u16, y: u16, ch: char, color: Color) {
     if let Some(cell) = buf.cell_mut((x, y)) {
         cell.set_char(ch).set_fg(color);
@@ -444,6 +476,33 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_noise_never_touches_the_open_eye() {
+        for (w, h) in [(80, 24), (151, 34), (240, 57)] {
+            let area = Rect::new(0, 0, w, h);
+            let mut app = App::in_room();
+            app.tick(Duration::from_secs(20));
+            (0..4).for_each(|_| app.apply(Action::Hide));
+            let mut compared = 0;
+            // Antes de que salga de la ventana.
+            for frame in 0..145 {
+                app.tick(Duration::from_secs(20) + Duration::from_millis(33) * frame);
+                let Some(eye) = night::clear_area(area, &app) else {
+                    continue;
+                };
+                let mut quiet = Buffer::empty(area);
+                night::draw(&mut quiet, area, &app);
+                let mut noisy = Buffer::empty(area);
+                room(&mut noisy, area, &app);
+                for at in eye.positions() {
+                    assert_eq!(quiet[at], noisy[at], "{w}x{h}, cuadro {frame}, {at}");
+                    compared += 1;
+                }
+            }
+            assert!(compared > 0, "{w}x{h}: el ojo nunca se abrió");
+        }
+    }
+
     /// Para mirar las escenas: cargo test -p game preview -- --ignored --nocapture
     #[test]
     #[ignore]
@@ -460,6 +519,20 @@ mod tests {
             app.apply(Action::SetGlitch(level));
             app.tick(Duration::from_millis(12500));
             println!("--- ruido {level}\n{}", screen(&app, w, h));
+        }
+        for (w, h) in [(151, 34), (80, 24)] {
+            let mut app = App::in_room();
+            (0..4).for_each(|_| app.apply(Action::Hide));
+            app.tick(Duration::from_secs(20));
+            for frame in 610..=1100 {
+                app.tick(Duration::from_millis(33) * frame);
+                if frame > 1000 {
+                    app.point(0.2, 0.3);
+                }
+                if [740, 800, 960, 1100].contains(&frame) {
+                    println!("--- ojo {frame}\n{}", screen(&app, w, h));
+                }
+            }
         }
         app.apply(Action::Restart);
         for _ in 0..=CONVERSATION.len() {

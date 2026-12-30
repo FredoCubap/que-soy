@@ -4,8 +4,8 @@ use ratatui::{buffer::Buffer, layout::Rect, style::Color};
 
 use crate::{
     app::{App, Pose},
-    glitch,
-    view::{Art, BRIGHT, GRAY, SCREEN, Size, WARM, put, put_str},
+    eye, glitch,
+    view::{Art, BRIGHT, GRAY, SCREEN, Size, WARM, dim, put, put_str},
 };
 
 macro_rules! layer {
@@ -53,6 +53,18 @@ fn fit(sizes: &[Size], area: Rect) -> Art {
     Art::fit(sizes, SVG, area, area.height - TEXT_ROWS)
 }
 
+pub fn clear_area(area: Rect, app: &App) -> Option<Rect> {
+    eye::clear_area(&fit(&SCENE, area), app)
+}
+
+pub fn looming_eye(buf: &mut Buffer, area: Rect, app: &App) {
+    let ground = Rect {
+        height: area.height - TEXT_ROWS,
+        ..area
+    };
+    eye::draw_looming(buf, &fit(&SCENE, area), ground, app);
+}
+
 pub fn door(area: Rect) -> Rect {
     fit(&SCENE, area).rect((1080.0, 24.0), (1239.0, 529.0))
 }
@@ -70,6 +82,8 @@ pub fn draw(buf: &mut Buffer, area: Rect, app: &App) {
     scene.each(|x, y, ch| put(buf, x, y, ch, GRAY));
     code(buf, &scene, app);
     smoke(buf, &scene, secs);
+    eye::draw_in_window(buf, &scene, app);
+    ghosts(buf, &man, app);
     man.each(|x, y, ch| {
         if ch != ' ' {
             let (ch, color) = man_cell(&man, pose, x, y, ch);
@@ -135,6 +149,36 @@ pub fn title(buf: &mut Buffer, area: Rect, app: &App) {
     let pulse = 0.65 + 0.35 * (app.now.as_secs_f32() * 2.0).sin();
     let x = area.width - hint.chars().count() as u16 - 2;
     put_str(buf, x, y, hint, dim(BRIGHT, pulse));
+}
+
+/// Con ruido, él se desfasa de sí mismo: copias en rojo y cian que asoman por los bordes.
+fn ghosts(buf: &mut Buffer, man: &Art, app: &App) {
+    const RED: Color = Color::Rgb(170, 45, 55);
+    const CYAN: Color = Color::Rgb(45, 150, 160);
+    let level = app.active_glitch();
+    if level < 2 {
+        return;
+    }
+    // Se separa y se junta despacio, sin destellos.
+    let drift = (app.now.as_secs_f32() * 0.9).sin();
+    let gap = if level == 2 {
+        1
+    } else {
+        2 + drift.round() as i32
+    };
+    let mut copy = |shift: i32, color: Color| {
+        man.each(|x, y, ch| {
+            let x = x as i32 + shift;
+            if ch != ' ' && x >= 0 {
+                put(buf, x as u16, y, ch, color);
+            }
+        });
+    };
+    if level >= 3 {
+        copy(gap * 3, dim(CYAN, 0.5));
+    }
+    copy(gap, CYAN);
+    copy(-gap, RED);
 }
 
 fn man_cell(man: &Art, pose: Pose, x: u16, y: u16, ch: char) -> (char, Color) {
@@ -252,15 +296,4 @@ fn mix(from: Color, to: Color, amount: f32) -> Color {
     };
     let lerp = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * amount) as u8;
     Color::Rgb(lerp(r0, r1), lerp(g0, g1), lerp(b0, b1))
-}
-
-fn dim(color: Color, level: f32) -> Color {
-    let level = level.clamp(0.0, 1.0);
-    match color {
-        Color::Rgb(r, g, b) => {
-            let scale = |c: u8| (c as f32 * level) as u8;
-            Color::Rgb(scale(r), scale(g), scale(b))
-        }
-        other => other,
-    }
 }

@@ -16,6 +16,40 @@ pub struct Exchange {
     pub speak: &'static str,
 }
 
+pub struct ConsoleLine {
+    /// Se teclea letra a letra, con el prompt delante.
+    pub command: bool,
+    pub text: &'static str,
+    /// Lo que dice mientras el ojo se mueve.
+    pub twisted: Option<&'static str>,
+}
+
+pub static CONSOLE: LazyLock<Vec<ConsoleLine>> = LazyLock::new(|| {
+    // Aquí los espacios del principio importan: son las columnas de la salida.
+    include_str!("../../assets/text/terminal.txt")
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .map(|line| match line.strip_prefix("$ ") {
+            Some(command) => ConsoleLine {
+                command: true,
+                text: command.trim_end(),
+                twisted: None,
+            },
+            None => {
+                let (text, twisted) = match line.split_once(" => ") {
+                    Some((text, twisted)) => (text, Some(twisted.trim_end())),
+                    None => (line, None),
+                };
+                ConsoleLine {
+                    command: false,
+                    text: text.trim_end(),
+                    twisted,
+                }
+            }
+        })
+        .collect()
+});
+
 pub static THOUGHTS: LazyLock<Vec<Thought>> = LazyLock::new(|| {
     rows(include_str!("../../assets/text/thoughts.txt"))
         .filter_map(|line| {
@@ -74,6 +108,15 @@ mod tests {
             CONVERSATION.len(),
             "revisa conversation.txt"
         );
+        assert!(
+            CONSOLE[0].command,
+            "terminal.txt debe empezar con un comando"
+        );
+        for line in CONSOLE.iter() {
+            for text in [Some(line.text), line.twisted].into_iter().flatten() {
+                assert!(text.chars().count() <= 76, "línea muy larga: {text}");
+            }
+        }
         for e in CONVERSATION.iter() {
             let width = e.hide.chars().count() + e.speak.chars().count();
             assert!(

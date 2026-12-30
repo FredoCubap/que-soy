@@ -2,13 +2,27 @@
 
 use std::time::Duration;
 
-use crate::script::{CONVERSATION, Exchange};
+use crate::{
+    glitch,
+    script::{CONVERSATION, Exchange},
+};
 
 /// Pausa entre cuadros: 33 ms son unos 30 fps.
 pub const FRAME: Duration = Duration::from_millis(33);
 
 /// Con esto callado, ya no sale decir la verdad.
 const TOO_MUCH: usize = 4;
+
+/// Cuánto te sostiene la mirada el ojo después de cada tecla.
+const STARE: Duration = Duration::from_millis(2500);
+
+/// Quietud, sin teclas, que necesita el ojo para salir de la ventana.
+const LOOM_AFTER: Duration = Duration::from_secs(5);
+/// Quietud del cursor hasta que la pupila empieza a rasgarse.
+const SLIT_AFTER: Duration = Duration::from_millis(1500);
+/// Quietud del cursor hasta que el ojo mira por su cuenta, y cuánto dura cada mirada.
+const WANDER_AFTER: Duration = Duration::from_secs(5);
+const GLANCE_MS: u64 = 4000;
 
 /// Desde que se abre la puerta hasta que entra la calle: él se gira.
 pub const TURNING: Duration = Duration::from_millis(3600);
@@ -61,6 +75,24 @@ pub struct App {
     pub answered: usize,
     /// Lo que se ha ido callando. El juego nunca muestra este número.
     pub kept: usize,
+    /// Última vez que el jugador hizo algo.
+    pub touched_at: Duration,
+    /// Párpado del ojo de la ventana, de 0 (cerrado) a 1.
+    eye: f32,
+    /// Cuánto ha salido el ojo de la ventana, de 0 a 1, y cuántos segundos lleva fuera.
+    loom: f32,
+    loom_secs: f32,
+    /// Pupila: 0 redonda, 1 rasgada.
+    slit: f32,
+    /// Cuánto se retuerce la terminal, de 0 a 1: sube cuando el ojo se mueve o cambia la pupila.
+    strain: f32,
+    /// Tiempo que lleva tecleando quien escribe en la terminal.
+    typing_secs: f32,
+    /// Dónde está el cursor, si se ha movido, y hacia dónde mira ya el ojo.
+    /// En fracciones de la ventana, de 0 a 1.
+    pointer: Option<(f32, f32)>,
+    look: Option<(f32, f32)>,
+    pointed_at: Duration,
     /// Cuándo llegó el mensaje actual.
     pub message_at: Duration,
     /// Tiempo desde el arranque.
@@ -76,6 +108,16 @@ impl App {
             soft: false,
             answered: 0,
             kept: 0,
+            touched_at: Duration::ZERO,
+            eye: 0.0,
+            loom: 0.0,
+            loom_secs: 0.0,
+            slit: 0.0,
+            strain: 0.0,
+            typing_secs: 0.0,
+            pointer: None,
+            look: None,
+            pointed_at: Duration::ZERO,
             message_at: Duration::ZERO,
             now: Duration::ZERO,
             quit: false,
@@ -91,6 +133,9 @@ impl App {
     }
 
     pub fn tick(&mut self, now: Duration) {
+        let elapsed = now.saturating_sub(self.now).as_secs_f32();
+        self.move_eyelid(elapsed);
+        self.move_eye(elapsed);
         self.now = now;
         if let Scene::Turning { since } = self.scene
             && now.saturating_sub(since) >= TURNING
@@ -107,6 +152,7 @@ impl App {
     }
 
     pub fn apply(&mut self, action: Action) {
+        self.touched_at = self.now;
         match action {
             Action::Start if self.scene == Scene::Title => self.enter_room(),
             Action::OpenDoor if self.scene == Scene::Room => {
@@ -128,12 +174,117 @@ impl App {
         }
     }
 
+    /// El párpado se abre despacio y se cierra deprisa.
+    fn move_eyelid(&mut self, elapsed: f32) {
+        let target = match self.active_glitch() {
+            3 => 1.0,
+            // Con ruido medio solo asoma un momento: puede que no hayas visto nada.
+            2 if self.now.as_millis() % 9000 > 7600 => 0.3,
+            _ => 0.0,
+        };
+        self.eye = if target > self.eye {
+            (self.eye + elapsed * 0.35).min(target)
+        } else {
+            (self.eye - elapsed * 2.5).max(target)
+        };
+    }
+
+    fn move_eye(&mut self, elapsed: f32) {
+        let idle = self.now.saturating_sub(self.touched_at) > LOOM_AFTER;
+        if idle && self.active_glitch() == 3 && self.eye >= 1.0 {
+            self.loom = (self.loom + elapsed / 3.0).min(1.0);
+            self.loom_secs += elapsed;
+        } else {
+            self.loom = (self.loom - elapsed * 1.6).max(0.0);
+        }
+        if self.loom == 0.0 {
+            self.loom_secs = 0.0;
+        }
+        let quiet = self.now.saturating_sub(self.pointed_at);
+        // Si el cursor no se mueve, el ojo mira por su cuenta: la terminal, la puerta, a ti.
+        let wandering = self.loom >= 1.0 && (self.pointer.is_none() || quiet > WANDER_AFTER);
+        let glance = glitch::hash(self.now.as_millis() as u64 / GLANCE_MS, 3, 47);
+        let target = if wandering {
+            let part = |bits: u64| (bits % 100) as f32 / 100.0;
+            Some((0.1 + 0.8 * part(glance), 0.15 + 0.8 * part(glance >> 20)))
+        } else {
+            self.pointer
+        };
+
+        let round = quiet <= SLIT_AFTER || (wandering && glance >> 40 & 1 == 0);
+        let slit = self.slit;
+        let step = if round { -elapsed * 4.0 } else { elapsed * 0.6 };
+        self.slit = (self.slit + step).clamp(0.0, 1.0);
+
+        // La mirada persigue a su objetivo con un poco de retraso.
+        let mut travel = 0.0;
+        self.look = target.map(|target| {
+            let from = self.look.unwrap_or(target);
+            let ease = 1.0 - (-elapsed * 9.0).exp();
+            let follow = |a: f32, b: f32| a + (b - a) * ease;
+            let look = (follow(from.0, target.0), follow(from.1, target.1));
+            travel = (look.0 - from.0).hypot(look.1 - from.1);
+            look
+        });
+
+        if elapsed > 0.0 {
+            let push = travel / elapsed * 1.5 + (self.slit - slit).abs() / elapsed;
+            self.strain = (self.strain - elapsed * 0.6).max(push.min(1.0)).max(0.0);
+        }
+        if self.loom > 0.5 {
+            // Con el ojo encima, los dedos dudan.
+            self.typing_secs += elapsed * (1.0 - 0.7 * self.strain);
+        }
+    }
+
+    /// El cursor se movió, en fracciones de la ventana. No cuenta como tecla: el ojo no
+    /// retrocede.
+    pub fn point(&mut self, x: f32, y: f32) {
+        self.pointer = Some((x, y));
+        self.pointed_at = self.now;
+    }
+
+    pub fn look(&self) -> Option<(f32, f32)> {
+        self.look
+    }
+
+    pub fn strain(&self) -> f32 {
+        self.strain
+    }
+
+    pub fn typing_secs(&self) -> f32 {
+        self.typing_secs
+    }
+
+    pub fn slit(&self) -> f32 {
+        self.slit
+    }
+
+    pub fn loom(&self) -> f32 {
+        self.loom * self.loom * (3.0 - 2.0 * self.loom)
+    }
+
+    pub fn loom_secs(&self) -> f32 {
+        self.loom_secs
+    }
+
+    /// Apertura del ojo ahora mismo, con un parpadeo lento cada tanto.
+    pub fn eye_open(&self) -> f32 {
+        let blink = (self.now.as_secs_f32() % 7.0 - 6.6).abs() / 0.35;
+        self.eye * blink.min(1.0)
+    }
+
+    pub fn watching_player(&self) -> bool {
+        self.now.saturating_sub(self.touched_at) < STARE
+    }
+
     fn enter_room(&mut self) {
         self.scene = Scene::Room;
         self.answered = 0;
         self.kept = 0;
         self.message_at = self.now;
         self.forced_glitch = None;
+        self.typing_secs = 0.0;
     }
 
     fn next_message(&mut self) {
@@ -222,6 +373,80 @@ mod tests {
         assert_eq!(app.scene, Scene::Street);
         app.apply(Action::Hide);
         assert_eq!(app.answered, 0);
+    }
+
+    #[test]
+    fn the_eye_opens_when_too_much_is_kept_and_closes_with_the_door() {
+        let mut app = App::in_room();
+        let mut frame = 0;
+        let mut wait = |app: &mut App, seconds: u64| {
+            let mut widest = 0.0_f32;
+            for _ in 0..seconds * 30 {
+                frame += 1;
+                app.tick(FRAME * frame);
+                widest = widest.max(app.eye_open());
+            }
+            widest
+        };
+        assert_eq!(wait(&mut app, 20), 0.0);
+        app.apply(Action::Hide);
+        app.apply(Action::Hide);
+        let glimpse = wait(&mut app, 20);
+        assert!(glimpse > 0.1 && glimpse <= 0.3, "{glimpse}");
+        app.apply(Action::Hide);
+        app.apply(Action::Hide);
+        assert!(app.watching_player());
+        assert_eq!(wait(&mut app, 10), 1.0);
+        assert!(!app.watching_player());
+        app.apply(Action::OpenDoor);
+        wait(&mut app, 1);
+        assert_eq!(app.eye_open(), 0.0);
+    }
+
+    #[test]
+    fn the_eye_leaves_the_window_when_idle_and_follows_the_cursor() {
+        let mut app = App::in_room();
+        (0..TOO_MUCH).for_each(|_| app.apply(Action::Hide));
+        let mut frame = 0;
+        let mut wait = |app: &mut App, seconds: u32| {
+            for _ in 0..seconds * 30 {
+                frame += 1;
+                app.tick(FRAME * frame);
+            }
+        };
+        wait(&mut app, 4);
+        assert_eq!(app.loom(), 0.0);
+        wait(&mut app, 6);
+        assert_eq!(app.loom(), 1.0);
+        // Mover el cursor atrae la mirada, pero no lo ahuyenta.
+        app.point(0.1, 0.2);
+        wait(&mut app, 1);
+        app.point(0.9, 0.8);
+        wait(&mut app, 1);
+        let (x, y) = app.look().unwrap();
+        assert!((x - 0.9).abs() < 0.01 && (y - 0.8).abs() < 0.01, "{x},{y}");
+        assert_eq!(app.loom(), 1.0);
+        assert_eq!(app.slit(), 0.0);
+        // Al moverse retuerce la terminal; quieto, la deja en paz aunque la pupila se rasgue.
+        let calm = app.strain();
+        app.point(0.1, 0.2);
+        app.tick(app.now + FRAME);
+        app.tick(app.now + FRAME);
+        assert!(
+            app.strain() > 0.9 && calm < 0.9,
+            "{calm} -> {}",
+            app.strain()
+        );
+        let typed = app.typing_secs();
+        assert!(typed > 0.0);
+        // Una tecla sí, y abrir la puerta también.
+        app.apply(Action::ToggleSoft);
+        wait(&mut app, 1);
+        assert_eq!(app.loom(), 0.0);
+        wait(&mut app, 9);
+        app.apply(Action::OpenDoor);
+        wait(&mut app, 1);
+        assert_eq!(app.loom(), 0.0);
     }
 
     #[test]

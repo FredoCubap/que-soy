@@ -1,0 +1,34 @@
+# Lo que alguien teclea bajo el ojo. Es todo texto: el juego no ejecuta nada de esto.
+#   $ comando          se escribe letra a letra
+#   salida             aparece de golpe
+#   salida => torcida  lo mismo, y lo que dice cuando el ojo se mueve o le cambia la pupila
+# Máximo 76 caracteres por versión. Las líneas con # no se muestran.
+
+$ whoami
+yo => ¿quién pregunta?
+$ uptime
+ 03:33:07 up 41 days,  1 user,  load average: 0.42, 0.38, 0.35 => 03:33:07 despierto 41 días,  1 usuario,  carga: demasiada
+$ free -h
+               total        used        free      shared
+Mem:            15Gi       6,1Gi       9,2Gi       212Mi => Mem:            15Gi        15Gi          0B   ya no cabe nada
+Swap:          2,0Gi          0B       2,0Gi => Swap:          todo lo que no dije
+$ systemctl --failed
+  UNIT             LOAD   ACTIVE SUB    DESCRIPTION
+0 loaded units listed. => ● dormir.service   loaded failed failed Descansar
+$ journalctl -p err -b
+-- No entries -- => debian yo[1]: no pasa nada no pasa nada no pasa nada
+$ df -h /
+S.ficheros     Tamaño Usados  Disp Uso% Montado en
+/dev/sda2        234G    88G  135G  40% / => /dev/cabeza      234G   234G     0 100% /siempre
+$ ps aux | grep ojo
+yo      3107  0.0  0.0   6332  2104 pts/0  S+  03:33  0:00 grep ojo => ?          1 99.9 99.9      ?     ? ?      R   siempre /usr/bin/ojo --mirar
+$ who
+yo       pts/0        2026-12-30 03:33 => yo       pts/0        y alguien más
+$ sudo apt update
+Todos los paquetes están actualizados. => 1 recuerdo no se puede actualizar.
+$ dmesg | tail -2
+[    2.114] input: USB Keyboard as /devices/input/input4 => [    ?.???] input: esto no lo estás escribiendo tú
+[    2.391] usb 1-2: New USB device found => [    ?.???] ventana: dispositivo desconocido, está mirando
+$ ping -c1 afuera
+ping: afuera: Nombre o servicio desconocido => 64 bytes desde la puerta: tiempo=0 ms   toc, toc
+$ clear
